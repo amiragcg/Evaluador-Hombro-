@@ -434,9 +434,9 @@
 
     /* BOTONES */
     button { padding: 9px 16px; border-radius: 8px; font-weight: 600; font-size: 0.82rem; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; }
-    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(142, 91, 159, 0.22); }
     .btn-primary:hover { background: var(--primary-dark); }
-    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
     .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
     .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
     .btn-outline:hover { background: var(--primary-light); border-color: var(--primary); }
@@ -447,6 +447,10 @@
 
     /* FORMULARIOS */
     .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-grid-4 { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 12px; align-items: end; }
+    @media (max-width: 900px) { .form-grid-4 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 500px) { .form-grid-4 { grid-template-columns: 1fr; } }
+
     .form-group { display: flex; flex-direction: column; gap: 5px; }
     .form-group label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
     .form-group input, .form-group select, .form-group textarea {
@@ -797,7 +801,7 @@
           <p class="page-subtitle">Mide el arco doloroso (60°–120°). Compara ambos brazos y analiza la desviación axial del tronco.</p>
         </div>
         <div class="page-actions">
-          <button class="btn-outline" onclick="openNewEvaluationModal()">+ Nueva evaluación</button>
+          <button class="btn-primary" style="padding: 11px 18px; font-size: 0.86rem;" onclick="openNewEvaluationModal()">+ Nueva evaluación</button>
         </div>
       </div>
 
@@ -809,7 +813,7 @@
         </div>
       </div>
 
-      <!-- TARJETA DE PERSONA SELECCIONADA / EJEMPLO -->
+      <!-- TARJETA DE PERSONA SELECCIONADA / EJEMPLO (SIN BOTÓN REDUNDANTE) -->
       <div class="active-person-banner is-demo-card" id="active-person-banner">
         <div class="person-banner-left">
           <div class="avatar-circle is-demo-avatar" id="active-person-avatar">
@@ -820,9 +824,6 @@
             <div style="font-size: 1.05rem; font-weight: 800; color: var(--text);" id="active-person-name">Sujeto de Ejemplo (Vista previa)</div>
             <div style="font-size: 0.78rem; color: var(--text-muted);" id="active-person-details">Datos de muestra para visualizar el funcionamiento del sistema</div>
           </div>
-        </div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button class="btn-outline" onclick="openNewEvaluationModal()">Seleccionar / Registrar persona</button>
         </div>
       </div>
 
@@ -1093,60 +1094,96 @@
     </div>
 
     <!-- ==========================================
-         VISTA 3: RESULTADOS Y VALIDACIÓN
+         VISTA 3: RESULTADOS Y VALIDACIÓN (INTERACTIVA CON GONIÓMETRO)
          ========================================== -->
     <div id="view-resultados" class="view-content">
       <div class="page-header">
         <div>
           <div class="page-kicker">VALIDACIÓN METODOLÓGICA</div>
           <h1 class="page-title">Resultados y validación<span>.</span></h1>
-          <p class="page-subtitle">Comparación cuantitativa frente a medición goniométrica de referencia.</p>
+          <p class="page-subtitle">Compara tus mediciones de KineArc contra goniometría estándar para calcular el margen de error real del sistema.</p>
         </div>
       </div>
 
+      <!-- RESUMEN ESTADÍSTICO DE MARGEN DE ERROR -->
+      <div class="kpi-row-4" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="kpi-box">
+          <div class="kpi-box-top"><span>Pruebas comparadas</span></div>
+          <div class="kpi-box-val" id="val-total-tests">0</div>
+          <div class="kpi-box-foot">Registros KineArc vs. Goniómetro</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-box-top"><span>Error absoluto medio (ROM)</span></div>
+          <div class="kpi-box-val" id="val-mean-error">— <small>°</small></div>
+          <div class="kpi-box-foot">Tolerancia clínica: ≤ 5.0°</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-box-top"><span>Tasa de cumplimiento</span></div>
+          <div class="kpi-box-val" id="val-pass-rate">— <small>%</small></div>
+          <div class="kpi-box-foot">Dentro del margen aceptable</div>
+        </div>
+      </div>
+
+      <!-- FORMULARIO PARA INGRESAR COMPARACIÓN REAL -->
       <div class="card">
-        <table>
-          <thead>
-            <tr>
-              <th>Registro</th>
-              <th>KPI Medido</th>
-              <th>Valor Sistema</th>
-              <th>Referencia (Goniómetro)</th>
-              <th>Error Absoluto</th>
-              <th>Tolerancia Prev.</th>
-              <th>Estado</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Registro 01 (Sujeto A)</td>
-              <td>ROM Máximo (°)</td>
-              <td>112°</td>
-              <td>110°</td>
-              <td>2.0°</td>
-              <td>± 5.0°</td>
-              <td><strong style="color: var(--success);">Cumple</strong></td>
-            </tr>
-            <tr>
-              <td>Registro 01 (Sujeto A)</td>
-              <td>Tiempo en Arco (s)</td>
-              <td>2.4 s</td>
-              <td>2.2 s</td>
-              <td>0.2 s</td>
-              <td>± 0.5 s</td>
-              <td><strong style="color: var(--success);">Cumple</strong></td>
-            </tr>
-            <tr>
-              <td>Registro 02 (Sujeto B)</td>
-              <td>ROM Máximo (°)</td>
-              <td>145°</td>
-              <td>148°</td>
-              <td>3.0°</td>
-              <td>± 5.0°</td>
-              <td><strong style="color: var(--success);">Cumple</strong></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="card-header-flex">
+          <div>
+            <div class="card-h3">Registrar prueba comparativa (KineArc vs. Goniómetro)</div>
+            <div class="card-sub">Ingresa el ángulo obtenido en la app y el medido manualmente con goniómetro en el mismo movimiento.</div>
+          </div>
+        </div>
+        <div class="form-grid-4">
+          <div class="form-group">
+            <label>Identificador / Sujeto *</label>
+            <input type="text" id="val-input-label" placeholder="Ej. Prueba 01 (Sujeto 1)">
+          </div>
+          <div class="form-group">
+            <label>Parámetro</label>
+            <select id="val-input-metric">
+              <option value="rom">ROM Máximo (°)</option>
+              <option value="time">Tiempo en Arco (s)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Valor KineArc *</label>
+            <input type="number" step="0.1" id="val-input-system" placeholder="Ej. 138">
+          </div>
+          <div class="form-group">
+            <label>Referencia Goniómetro *</label>
+            <input type="number" step="0.1" id="val-input-ref" placeholder="Ej. 135">
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button class="btn-outline" onclick="loadSampleValidationData()" style="font-size: 0.78rem;">Cargar ejemplos de muestra</button>
+          <button class="btn-primary" onclick="addValidationRow()">+ Calcular y agregar comparación</button>
+        </div>
+      </div>
+
+      <!-- TABLA DE COMPARACIÓN -->
+      <div class="card">
+        <div class="card-header-flex">
+          <div>
+            <div class="card-h3">Tabla de margen de error</div>
+            <div class="card-sub">Error Absoluto = |Valor KineArc − Referencia Goniómetro|</div>
+          </div>
+        </div>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Registro</th>
+                <th>KPI Medido</th>
+                <th>Valor KineArc</th>
+                <th>Referencia (Goniómetro)</th>
+                <th>Error Absoluto</th>
+                <th>Tolerancia Prev.</th>
+                <th>Estado</th>
+                <th style="width: 36px;"></th>
+              </tr>
+            </thead>
+            <tbody id="validation-table-body"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -1407,8 +1444,10 @@
     const LEFT_ARM_COLOR = '#3282f6';
     const RIGHT_ARM_COLOR = '#8e5b9f';
     const STORAGE_KEY = 'kinearc_people_db_v1';
+    const VALIDATION_STORAGE_KEY = 'kinearc_validation_db_v1';
 
     let peopleDB = [];
+    let validationDB = [];
     let activePersonId = null; // null = Modo Ejemplo ilustrativo
     let tempPhotoBase64 = null;
     let lockedKpiState = null;
@@ -1430,6 +1469,125 @@
 
     document.getElementById('strip-date').innerText = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 
+    // =========================================================
+    // VALIDACIÓN CON GONIÓMETRO (MARGEN DE ERROR)
+    // =========================================================
+    function loadValidationDB() {
+      try {
+        const raw = localStorage.getItem(VALIDATION_STORAGE_KEY);
+        validationDB = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        validationDB = [];
+      }
+      renderValidationTable();
+    }
+
+    function saveValidationDB() {
+      localStorage.setItem(VALIDATION_STORAGE_KEY, JSON.stringify(validationDB));
+      renderValidationTable();
+    }
+
+    function loadSampleValidationData() {
+      validationDB = [
+        { id: 'v_1', label: 'Prueba Piloto 01 (Ejemplo)', metric: 'rom', systemVal: 112, refVal: 110, isSample: true },
+        { id: 'v_2', label: 'Prueba Piloto 01 (Ejemplo)', metric: 'time', systemVal: 2.4, refVal: 2.2, isSample: true },
+        { id: 'v_3', label: 'Prueba Piloto 02 (Ejemplo)', metric: 'rom', systemVal: 145, refVal: 148, isSample: true }
+      ];
+      saveValidationDB();
+    }
+
+    function addValidationRow() {
+      const label = document.getElementById('val-input-label').value.trim();
+      const metric = document.getElementById('val-input-metric').value;
+      const systemVal = parseFloat(document.getElementById('val-input-system').value);
+      const refVal = parseFloat(document.getElementById('val-input-ref').value);
+
+      if (!label || isNaN(systemVal) || isNaN(refVal)) {
+        return alert("Completa el identificador, el valor medido por KineArc y el valor de referencia del goniómetro.");
+      }
+
+      validationDB.push({
+        id: 'v_' + Date.now(),
+        label,
+        metric,
+        systemVal,
+        refVal,
+        isSample: false
+      });
+
+      document.getElementById('val-input-label').value = '';
+      document.getElementById('val-input-system').value = '';
+      document.getElementById('val-input-ref').value = '';
+      saveValidationDB();
+    }
+
+    function deleteValidationRow(index) {
+      validationDB.splice(index, 1);
+      saveValidationDB();
+    }
+
+    function renderValidationTable() {
+      const tbody = document.getElementById('validation-table-body');
+      const totalEl = document.getElementById('val-total-tests');
+      const meanErrEl = document.getElementById('val-mean-error');
+      const passRateEl = document.getElementById('val-pass-rate');
+
+      if (!tbody) return;
+
+      totalEl.innerText = validationDB.length;
+
+      if (validationDB.length === 0) {
+        meanErrEl.innerHTML = '— <small>°</small>';
+        passRateEl.innerHTML = '— <small>%</small>';
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 28px;">Aún no has registrado pruebas comparativas. Ingresa tus mediciones de KineArc vs. Goniómetro arriba para calcular el margen de error.</td></tr>`;
+        return;
+      }
+
+      let romErrors = [];
+      let passCount = 0;
+
+      tbody.innerHTML = validationDB.map((row, idx) => {
+        const isRom = row.metric === 'rom';
+        const unit = isRom ? '°' : ' s';
+        const tolerance = isRom ? 5.0 : 0.5;
+        const absErr = Math.abs(row.systemVal - row.refVal);
+        const passes = absErr <= tolerance;
+
+        if (isRom) romErrors.push(absErr);
+        if (passes) passCount++;
+
+        return `
+          <tr>
+            <td><strong>${row.label}</strong></td>
+            <td>${isRom ? 'ROM Máximo (°)' : 'Tiempo en Arco (s)'}</td>
+            <td>${row.systemVal}${unit}</td>
+            <td>${row.refVal}${unit}</td>
+            <td><strong>${absErr.toFixed(1)}${unit}</strong></td>
+            <td>± ${tolerance.toFixed(1)}${unit}</td>
+            <td><strong style="color: ${passes ? 'var(--success)' : 'var(--danger)'};">${passes ? 'Cumple' : 'Excede'}</strong></td>
+            <td>
+              <button class="btn-icon-del" onclick="deleteValidationRow(${idx})" title="Eliminar registro">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (romErrors.length > 0) {
+        const avgRom = romErrors.reduce((acc, v) => acc + v, 0) / romErrors.length;
+        meanErrEl.innerHTML = `${avgRom.toFixed(1)} <small>°</small>`;
+      } else {
+        meanErrEl.innerHTML = '— <small>°</small>';
+      }
+
+      const passPct = Math.round((passCount / validationDB.length) * 100);
+      passRateEl.innerHTML = `${passPct} <small>%</small>`;
+    }
+
+    // =========================================================
+    // NAVEGACIÓN Y MODO EJEMPLO VS EVALUACIÓN REAL
+    // =========================================================
     function goToEvaluation() {
       enterDemoMode();
       showView('evaluacion', document.getElementById('nav-evaluacion'));
@@ -2468,317 +2626,4 @@
       canvasCtx.stroke();
 
       drawPoint(midHip, '#ffffff');
-      drawPoint(midShoulder, isCompensated ? '#d9534f' : '#5cb85c');
-
-      canvasCtx.save();
-      if (sourceMode === 'webcam') {
-        canvasCtx.translate(sx, sy - 14);
-        canvasCtx.scale(-1, 1);
-        canvasCtx.fillStyle = isCompensated ? '#ff6b6b' : '#a7f3d0';
-        canvasCtx.font = 'bold 13px sans-serif';
-        canvasCtx.fillText(`Tronco: ${deg}°`, -35, 0);
-      } else {
-        canvasCtx.fillStyle = isCompensated ? '#ff6b6b' : '#a7f3d0';
-        canvasCtx.font = 'bold 13px sans-serif';
-        canvasCtx.fillText(`Tronco: ${deg}°`, sx - 35, sy - 14);
-      }
-      canvasCtx.restore();
-    }
-
-    function drawSilhouetteTemplate() {
-      const w = canvasElement.width, h = canvasElement.height;
-      canvasCtx.save();
-      canvasCtx.strokeStyle = 'rgba(209, 187, 212, 0.35)';
-      canvasCtx.lineWidth = 2;
-      canvasCtx.setLineDash([6, 6]);
-      canvasCtx.strokeRect(w * 0.34, h * 0.14, w * 0.32, h * 0.72);
-      canvasCtx.restore();
-    }
-
-    function drawPoint(lm, color) {
-      canvasCtx.beginPath();
-      canvasCtx.arc(lm.x * canvasElement.width, lm.y * canvasElement.height, 5, 0, 2 * Math.PI);
-      canvasCtx.fillStyle = color;
-      canvasCtx.fill();
-    }
-
-    function drawSegment(lm1, lm2, color) {
-      canvasCtx.beginPath();
-      canvasCtx.moveTo(lm1.x * canvasElement.width, lm1.y * canvasElement.height);
-      canvasCtx.lineTo(lm2.x * canvasElement.width, lm2.y * canvasElement.height);
-      canvasCtx.lineWidth = 4.5;
-      canvasCtx.strokeStyle = color;
-      canvasCtx.stroke();
-    }
-
-    function updateChartWithTime(sec, angle) {
-      const datasetIndex = selectedSide === 'right' ? 0 : 1;
-      angleChart.data.datasets[datasetIndex].data.push({ x: sec, y: angle });
-      angleChart.update();
-    }
-
-    function handleFileUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      sourceMode = 'file';
-      videoElement.src = URL.createObjectURL(file);
-      videoElement.play();
-      document.getElementById('btn-rec').disabled = false;
-      document.getElementById('cam-status-text').innerText = "VIDEO LOCAL";
-      async function processFrame() {
-        if (!videoElement.paused && !videoElement.ended) {
-          if (isHandSensorEnabled) await hands.send({ image: videoElement });
-          await pose.send({ image: videoElement });
-          requestAnimationFrame(processFrame);
-        }
-      }
-      videoElement.onplay = () => processFrame();
-    }
-
-    function toggleSilhouette() { showSilhouette = !showSilhouette; }
-
-    function toggleCamera() {
-      const btn = document.getElementById('btn-cam');
-      const pill = document.getElementById('cam-status-pill');
-      if (!isCameraActive) {
-        sourceMode = 'webcam';
-        camera = new Camera(videoElement, {
-          onFrame: async () => {
-            if (isHandSensorEnabled) await hands.send({ image: videoElement });
-            await pose.send({ image: videoElement });
-          },
-          width: 640,
-          height: 480
-        });
-        camera.start();
-        isCameraActive = true;
-        btn.innerHTML = `<span>Pausar cámara</span>`;
-        pill.classList.add('live');
-        document.getElementById('cam-status-text').innerText = "CÁMARA ACTIVA";
-        document.getElementById('btn-rec').disabled = false;
-        document.getElementById('step-row-1').classList.add('active');
-      } else {
-        camera.stop();
-        isCameraActive = false;
-        btn.innerHTML = `<span>Activar cámara</span>`;
-        pill.classList.remove('live');
-        document.getElementById('cam-status-text').innerText = "SIN CÁMARA";
-        document.getElementById('btn-rec').disabled = true;
-      }
-    }
-
-    function setSide(side) {
-      selectedSide = side;
-      if (!lockedKpiState) {
-        document.getElementById('kpi-side-label').innerText = side === 'left' ? 'Hombro izquierdo' : 'Hombro derecho';
-      }
-      if (isHandSensorEnabled) {
-        document.getElementById('cam-gesture-hint').innerText = side === 'left'
-          ? 'Muestra la palma derecha para iniciar Hombro Izquierdo.'
-          : 'Muestra la palma izquierda para iniciar Hombro Derecho.';
-      }
-    }
-
-    function calibrateNeutral() {
-      document.getElementById('step-row-2').classList.add('active');
-      speak("Calibrando postura neutra y línea media por tres segundos.");
-    }
-
-    function prepareNewRunMetrics() {
-      maxAngle = 0;
-      maxTrunkDeviation = 0;
-      maxAngularSpeed = 0;
-      timeInPainZone = 0;
-
-      document.getElementById('kpi-state-badge').style.display = 'none';
-      document.querySelectorAll('.kpi-box').forEach(b => b.classList.remove('locked'));
-      document.getElementById('kpi-side-label').innerText = selectedSide === 'left' ? 'Hombro izquierdo' : 'Hombro derecho';
-      document.getElementById('kpi-max-angle').innerHTML = '0 <small>°</small>';
-      document.getElementById('kpi-pain-time').innerHTML = '0.0 <small>s</small>';
-      document.getElementById('kpi-trunk-angle').innerHTML = '0 <small>°</small>';
-      document.getElementById('kpi-speed').innerHTML = '0 <small>°/s</small>';
-      
-      const datasetIndex = selectedSide === 'right' ? 0 : 1;
-      angleChart.data.datasets[datasetIndex].data = [];
-      angleChart.update();
-    }
-
-    function handleTestButton() {
-      if (!getActivePerson()) {
-        openNewEvaluationModal();
-        return;
-      }
-      if (isTesting) finishTestExecution();
-      else if (!isCountingDown) startGuidedTest();
-    }
-
-    function startGuidedTest() {
-      if (isCountingDown || isTesting) return;
-      isCountingDown = true;
-      prepareNewRunMetrics();
-      document.getElementById('step-row-2').classList.add('active');
-      document.getElementById('step-row-3').classList.add('active');
-      const countEl = document.getElementById('overlay-count');
-      countEl.style.display = 'block';
-      let count = 3; countEl.innerText = count;
-      speak("Iniciando en tres, dos, uno.");
-      
-      if (countdownInterval) clearInterval(countdownInterval);
-      countdownInterval = setInterval(() => {
-        count--;
-        if (count > 0) {
-          countEl.innerText = count;
-        } else { 
-          clearInterval(countdownInterval); 
-          countEl.style.display = 'none';
-          isCountingDown = false;
-          runTestExecution(); 
-        }
-      }, 1000);
-    }
-
-    function runTestExecution() {
-      isTesting = true;
-      neutralHoldFrames = 0;
-      testStartTime = performance.now();
-      const signalPill = document.getElementById('cam-signal-pill');
-      signalPill.innerText = "GRABANDO INTENTO";
-      signalPill.classList.remove('gesture-ready');
-      signalPill.classList.add('recording');
-
-      const btnRec = document.getElementById('btn-rec');
-      btnRec.className = "btn-danger";
-      btnRec.innerHTML = `<span>Finalizar (o bajar ambos brazos)</span>`;
-
-      const duration = parseInt(document.getElementById('select-duration').value) || 15000;
-      if (testTimeout) clearTimeout(testTimeout);
-      testTimeout = setTimeout(() => {
-        if (isTesting) finishTestExecution();
-      }, duration);
-    }
-
-    function finishTestExecution() {
-      isTesting = false;
-      isCountingDown = false;
-      neutralHoldFrames = 0;
-      if (testTimeout) clearTimeout(testTimeout);
-      
-      const signalPill = document.getElementById('cam-signal-pill');
-      signalPill.innerText = "POSE DETECTADA";
-      signalPill.classList.remove('recording');
-
-      const btnRec = document.getElementById('btn-rec');
-      btnRec.className = "btn-primary";
-      btnRec.innerHTML = `<span>Iniciar intento</span>`;
-
-      speak("Evaluación detenida y guardada.");
-      recordAttempt();
-    }
-
-    function recordAttempt() {
-      const p = getActivePerson();
-      if (!p) return;
-
-      const attemptNum = attemptsHistory.length + 1;
-      const isComp = maxTrunkDeviation > TRUNK_LIMIT_DEG;
-      const currentPoints = [...angleChart.data.datasets[selectedSide === 'right' ? 0 : 1].data];
-
-      const attemptData = {
-        id: attemptNum,
-        side: selectedSide === 'left' ? 'Izquierdo' : 'Derecho',
-        maxAngle,
-        painTime: timeInPainZone.toFixed(1),
-        maxTrunk: maxTrunkDeviation,
-        maxSpeed: maxAngularSpeed,
-        comp: isComp ? 'Sí' : 'No',
-        points: currentPoints,
-        selected: true
-      };
-      attemptsHistory.push(attemptData);
-
-      lockKpisFromAttempt(attemptData);
-      recalculateFromSelectedAttempts();
-    }
-
-    function renderAttemptsTable() {
-      const tbody = document.getElementById('table-attempts');
-      const summaryEl = document.getElementById('selected-attempts-summary');
-      const chkAll = document.getElementById('chk-select-all');
-
-      if (attemptsHistory.length === 0) {
-        summaryEl.innerText = 'Selecciona los intentos válidos para el reporte';
-        if (chkAll) chkAll.checked = false;
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">Aún no hay datos. Realiza un intento para visualizar.</td></tr>';
-        return;
-      }
-
-      const selectedCount = attemptsHistory.filter(a => a.selected).length;
-      summaryEl.innerText = activePersonId
-        ? `${selectedCount} de ${attemptsHistory.length} intentos seleccionados para reporte`
-        : 'Datos ilustrativos de ejemplo (No corresponden a una persona real)';
-      if (chkAll) chkAll.checked = selectedCount === attemptsHistory.length;
-
-      tbody.innerHTML = attemptsHistory.map((a, idx) => `
-        <tr class="${a.selected ? '' : 'row-unselected'}">
-          <td>
-            <input type="checkbox" class="attempt-chk" ${a.selected ? 'checked' : ''} onchange="toggleAttemptSelection(${idx})" title="Incluir en reporte">
-          </td>
-          <td><strong>#${a.id}</strong></td>
-          <td><span style="color: ${a.side === 'Izquierdo' ? LEFT_ARM_COLOR : RIGHT_ARM_COLOR}; font-weight: 700;">${a.side}</span></td>
-          <td><strong>${a.maxAngle}°</strong></td>
-          <td>${a.painTime}s</td>
-          <td>${a.maxTrunk}° (${a.comp})</td>
-          <td>
-            ${a.isDemo ? '' : `<button class="btn-icon-del" onclick="deleteAttempt(${idx})" title="Borrar intento">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-            </button>`}
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function updateComparativeTable() {
-      document.getElementById('comp-rom-right').innerText = rightArmData.maxRom !== null ? `${rightArmData.maxRom}°` : '— °';
-      document.getElementById('comp-rom-left').innerText = leftArmData.maxRom !== null ? `${leftArmData.maxRom}°` : '— °';
-      if (rightArmData.maxRom !== null && leftArmData.maxRom !== null) {
-        const diff = Math.abs(rightArmData.maxRom - leftArmData.maxRom);
-        document.getElementById('comp-rom-diff').innerText = `${diff}° (${diff > 10 ? 'Asimetría' : 'Simétrico'})`;
-      } else {
-        document.getElementById('comp-rom-diff').innerText = '— °';
-      }
-
-      document.getElementById('comp-time-right').innerText = rightArmData.painTime !== null ? `${rightArmData.painTime} s` : '— s';
-      document.getElementById('comp-time-left').innerText = leftArmData.painTime !== null ? `${leftArmData.painTime} s` : '— s';
-      if (rightArmData.painTime !== null && leftArmData.painTime !== null) {
-        const tDiff = Math.abs(rightArmData.painTime - leftArmData.painTime).toFixed(1);
-        document.getElementById('comp-time-diff').innerText = `${tDiff} s`;
-      } else {
-        document.getElementById('comp-time-diff').innerText = '— s';
-      }
-
-      document.getElementById('comp-trunk-right').innerText = rightArmData.maxTrunk !== null ? `${rightArmData.maxTrunk}°` : '— °';
-      document.getElementById('comp-trunk-left').innerText = leftArmData.maxTrunk !== null ? `${leftArmData.maxTrunk}°` : '— °';
-      const maxT = Math.max(rightArmData.maxTrunk || 0, leftArmData.maxTrunk || 0);
-      document.getElementById('comp-trunk-status').innerText = (rightArmData.maxTrunk !== null || leftArmData.maxTrunk !== null)
-        ? (maxT > TRUNK_LIMIT_DEG ? `Compensación (>${TRUNK_LIMIT_DEG}°)` : 'Sin compensación')
-        : '—';
-    }
-
-    function exportCSV() {
-      const p = getActivePerson();
-      if (!p) return alert("Selecciona o registra una persona real antes de exportar datos en CSV.");
-      const selectedAttempts = attemptsHistory.filter(a => a.selected);
-      if (selectedAttempts.length === 0) return alert("Selecciona al menos un intento en la tabla para exportar.");
-      let csv = "Persona,Intento,Brazo,ROM_Maximo,Tiempo_Arco_s,Desviacion_Tronco_deg,Velocidad_Max_deg_s,Compensacion_Mayor_5deg\n";
-      const pName = `${p.lastName} ${p.firstName}`;
-      selectedAttempts.forEach(a => csv += `"${pName}",${a.id},${a.side},${a.maxAngle},${a.painTime},${a.maxTrunk},${a.maxSpeed || 0},${a.comp}\n`);
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-      link.download = `reporte_${pName.replace(/\s+/g, '_')}.csv`;
-      link.click();
-    }
-
-    loadPeopleDB();
-  </script>
-</body>
-</html>
+      drawPoint(midShoulder, isCompensated ? '#
