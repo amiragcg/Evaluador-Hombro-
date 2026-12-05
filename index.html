@@ -312,19 +312,6 @@
       margin-right: 8px;
       display: inline-block;
     }
-    .btn-demo-cta {
-      background: var(--teal-demo);
-      color: #ffffff;
-      border: 1px solid var(--teal-demo);
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.82rem;
-    }
-    .btn-demo-cta:hover {
-      background: var(--teal-demo-dark);
-      border-color: var(--teal-demo-dark);
-    }
 
     /* TARJETA DE PERSONA ACTIVA */
     .active-person-banner {
@@ -811,10 +798,6 @@
         </div>
         <div class="page-actions">
           <button class="btn-outline" onclick="openNewEvaluationModal()">+ Nueva evaluación</button>
-          <button class="btn-primary" onclick="downloadRealPDF()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Reporte PDF</span>
-          </button>
         </div>
       </div>
 
@@ -822,9 +805,8 @@
       <div class="demo-mode-banner" id="demo-mode-banner">
         <div>
           <span class="demo-badge">Vista de ejemplo</span>
-          <strong>Estás visualizando datos ilustrativos de demostración.</strong> Estos valores muestran cómo se verán los KPI, curvas y tabla bilateral. Haz clic en <strong>"+ Nueva evaluación"</strong> para seleccionar una persona existente o registrar una nueva.
+          <strong>Estás visualizando datos ilustrativos de demostración.</strong> Estos valores muestran cómo se verán los KPI, curvas y tabla bilateral. Haz clic en <strong>"+ Nueva evaluación"</strong> para seleccionar una persona existente o registrar una nueva y abrir la cámara de captura.
         </div>
-        <button class="btn-demo-cta" onclick="openNewEvaluationModal()">Comenzar con persona real</button>
       </div>
 
       <!-- TARJETA DE PERSONA SELECCIONADA / EJEMPLO -->
@@ -844,7 +826,7 @@
         </div>
       </div>
 
-      <div class="safety-banner">
+      <div class="safety-banner" id="eval-safety-banner" style="display: none;">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
         <span><strong>Control sin manos:</strong> Con el sensor de mano activado, muestra la palma de la mano contraria para iniciar la cuenta de 3s. Baja ambos brazos pegados al cuerpo para detener y guardar.</span>
       </div>
@@ -905,7 +887,8 @@
         </div>
       </div>
 
-      <div class="eval-main-grid">
+      <!-- ÁREA DE CAPTURA (OCULTA EN VISTA DE EJEMPLO, VISIBLE AL EVALUAR PERSONA REAL) -->
+      <div class="eval-main-grid" id="eval-capture-workspace" style="display: none;">
         
         <div class="card">
           <div class="card-header-flex">
@@ -1034,11 +1017,11 @@
       </div>
 
       <!-- SECCIÓN INFERIOR: GRÁFICO COMPARATIVO BILATERAL + TABLA SELECCIONABLE -->
-      <div class="detail-section">
+      <div class="detail-section" id="eval-detail-section">
         <div class="detail-header">
           <div>
             <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--text);">El movimiento, en detalle</h2>
-            <p style="font-size: 0.8rem; color: var(--text-muted);">Marca los intentos que deseas incluir en la comparativa bilateral y en el reporte PDF.</p>
+            <p style="font-size: 0.8rem; color: var(--text-muted);" id="detail-section-subtitle">Vista previa de curvas bilaterales e historial de muestra.</p>
           </div>
           <div style="display: flex; align-items: center; gap: 14px; font-size: 0.78rem; font-weight: 700;">
             <span style="color: #8e5b9f;">━━ Hombro Derecho</span>
@@ -1066,7 +1049,7 @@
                 <div class="card-sub" id="selected-attempts-summary">Selecciona los intentos válidos para el reporte</div>
               </div>
               <div style="display: flex; gap: 6px;">
-                <button class="btn-outline" onclick="exportCSV()" style="padding: 4px 10px; font-size: 0.72rem;">Exportar CSV</button>
+                <button class="btn-outline" id="btn-export-csv-eval" onclick="exportCSV()" style="padding: 4px 10px; font-size: 0.72rem; display: none;">Exportar CSV</button>
               </div>
             </div>
             <div style="overflow-x: auto;">
@@ -1316,7 +1299,7 @@
 
       <div id="eval-tab-existing" style="display: flex; flex-direction: column; gap: 12px;">
         <div class="form-group">
-          <label>Selecciona una persona registrada (te llevará a su perfil en Personas)</label>
+          <label>Selecciona una persona registrada para abrir la cámara y evaluar</label>
           <input type="text" id="search-person-input" placeholder="Buscar por apellido, nombre o deporte..." oninput="renderSearchDropdown()">
         </div>
         <div class="person-select-list" id="search-person-list"></div>
@@ -1459,6 +1442,14 @@
 
     function returnToExampleEvaluation() {
       if (isTesting) finishTestExecution();
+      if (isCameraActive && camera) {
+        camera.stop();
+        isCameraActive = false;
+        document.getElementById('btn-cam').innerHTML = `<span>Activar cámara</span>`;
+        document.getElementById('cam-status-pill').classList.remove('live');
+        document.getElementById('cam-status-text').innerText = "SIN CÁMARA";
+        document.getElementById('btn-rec').disabled = true;
+      }
       enterDemoMode();
       document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1513,6 +1504,12 @@
       attemptsHistory = JSON.parse(JSON.stringify(DEMO_ATTEMPTS));
       rightArmData = { points: DEMO_RIGHT_POINTS, maxRom: 142, painTime: 2.1, maxTrunk: 3 };
       leftArmData = { points: DEMO_LEFT_POINTS, maxRom: 154, painTime: 1.8, maxTrunk: 2 };
+
+      // Ocultar área de cámara y protocolos; mostrar solo vista de ejemplo
+      document.getElementById('eval-capture-workspace').style.display = 'none';
+      document.getElementById('eval-safety-banner').style.display = 'none';
+      document.getElementById('btn-export-csv-eval').style.display = 'none';
+      document.getElementById('detail-section-subtitle').innerText = 'Vista previa ilustrativa de curvas bilaterales e historial de muestra.';
 
       document.getElementById('eval-back-bar').style.display = 'none';
       document.getElementById('demo-mode-banner').style.display = 'flex';
@@ -1657,6 +1654,7 @@
       document.getElementById('quick-position').value = '';
 
       showView('evaluacion', document.getElementById('nav-evaluacion'));
+      document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderSearchDropdown() {
@@ -1682,11 +1680,8 @@
     function selectPersonFromModal(personId) {
       selectActivePerson(personId);
       closeModal('modal-new-eval');
-      showView('personas', document.getElementById('nav-personas'));
-      setTimeout(() => {
-        const card = document.getElementById(`person-card-${personId}`);
-        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }, 80);
+      showView('evaluacion', document.getElementById('nav-evaluacion'));
+      document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function selectActivePerson(personId) {
@@ -1696,6 +1691,12 @@
         enterDemoMode();
         return;
       }
+
+      // Mostrar área de captura (cámara + protocolos) y controles reales
+      document.getElementById('eval-capture-workspace').style.display = 'grid';
+      document.getElementById('eval-safety-banner').style.display = 'flex';
+      document.getElementById('btn-export-csv-eval').style.display = 'inline-flex';
+      document.getElementById('detail-section-subtitle').innerText = 'Marca los intentos que deseas incluir en la comparativa bilateral y en el reporte PDF.';
 
       document.getElementById('eval-back-bar').style.display = 'flex';
       document.getElementById('demo-mode-banner').style.display = 'none';
@@ -1946,6 +1947,7 @@
     function evaluatePerson(personId) {
       selectActivePerson(personId);
       showView('evaluacion', document.getElementById('nav-evaluacion'));
+      document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function openPersonReport(personId) {
@@ -2727,9 +2729,9 @@
           <td>${a.painTime}s</td>
           <td>${a.maxTrunk}° (${a.comp})</td>
           <td>
-            <button class="btn-icon-del" onclick="deleteAttempt(${idx})" title="Borrar intento">
+            ${a.isDemo ? '' : `<button class="btn-icon-del" onclick="deleteAttempt(${idx})" title="Borrar intento">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-            </button>
+            </button>`}
           </td>
         </tr>
       `).join('');
