@@ -352,7 +352,7 @@
 
     .kpi-box {
       background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
-      padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
       box-shadow: 0 2px 8px rgba(142, 91, 159, 0.03);
       transition: border-color 0.2s;
     }
@@ -363,7 +363,7 @@
     .kpi-lock-pill.demo-pill { background: var(--teal-demo-light); color: var(--teal-demo-dark); }
     .kpi-box-val { font-size: 1.75rem; font-weight: 800; color: var(--text); }
     .kpi-box-val small { font-size: 0.95rem; font-weight: 600; color: var(--text-muted); margin-left: 2px; }
-    .kpi-box-foot { font-size: 0.75rem; color: var(--text-muted); }
+    .kpi-box-foot { font-size: 0.74rem; color: var(--text-muted); line-height: 1.35; }
 
     /* GRID PRINCIPAL */
     .eval-main-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: start; }
@@ -476,7 +476,11 @@
     .detail-grid-2 { display: grid; grid-template-columns: 1.15fr 1.05fr; gap: 20px; }
     @media (max-width: 900px) { .detail-grid-2 { grid-template-columns: 1fr; } }
 
-    .chart-container { height: 240px; width: 100%; position: relative; }
+    .chart-container { height: 260px; width: 100%; position: relative; }
+    .phase-legend-strip {
+      display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.72rem; color: var(--text-muted);
+      background: var(--bg); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+    }
 
     /* TABLAS Y REPORTE */
     table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
@@ -685,7 +689,7 @@
           </div>
           <h1 class="hero-title">Somos <span>KineArc</span>.</h1>
           <p class="hero-desc">
-            Una aplicación web diseñada para evaluar objetivamente la cinemática de <strong>abducción de hombro</strong> en tiempo real mediante visión computacional. Permite medir el rango de movimiento (ROM), identificar el <strong>arco doloroso (60°–120°)</strong>, detectar compensaciones axiales del tronco y comparar ambos brazos de forma rápida y accesible.
+            Una aplicación web diseñada para evaluar objetivamente la cinemática de <strong>abducción de hombro</strong> en tiempo real mediante visión computacional. Permite medir el rango de movimiento (ROM), diferenciar la <strong>fase concéntrica (subida) vs. excéntrica (bajada)</strong> en el arco doloroso (60°–120°), detectar compensaciones del tronco y comparar ambos brazos.
           </p>
           <div class="hero-team-note">
             <strong>Proyecto académico y clínico:</strong> Desarrollada por <strong>estudiantes de Kinesiología de segundo año de la Universidad de Chile</strong>, integrando fundamentos de biomecánica articular y visión computacional para acercar herramientas cuantitativas de evaluación funcional a la práctica clínica.
@@ -715,8 +719,8 @@
               </svg>
             </div>
             <div>
-              <strong style="font-size: 0.9rem; display: block;">Detección de Arco Doloroso (60°–120°)</strong>
-              <span style="font-size: 0.76rem; color: var(--text-muted);">Cronometraje automático de permanencia en zona crítica de pinzamiento subacromial.</span>
+              <strong style="font-size: 0.9rem; display: block;">Fase Concéntrica vs. Excéntrica</strong>
+              <span style="font-size: 0.76rem; color: var(--text-muted);">Desglose de tiempo y velocidad en subida vs. bajada dentro del arco doloroso (60°–120°).</span>
             </div>
           </div>
 
@@ -743,8 +747,8 @@
               </svg>
             </div>
             <div>
-              <strong style="font-size: 0.9rem; display: block;">Comparativa Bilateral y Reportes</strong>
-              <span style="font-size: 0.76rem; color: var(--text-muted);">Superposición de curvas derecho vs. izquierdo y reporte clínico descargable en PDF.</span>
+              <strong style="font-size: 0.9rem; display: block;">Comparativa Bilateral y Validación</strong>
+              <span style="font-size: 0.76rem; color: var(--text-muted);">Superposición de curvas derecho vs. izquierdo, margen de error con goniómetro y PDF.</span>
             </div>
           </div>
         </div>
@@ -798,7 +802,7 @@
         <div>
           <div class="page-kicker">EVALUACIÓN CINEMÁTICA DEL HOMBRO</div>
           <h1 class="page-title">Abducción de hombro<span>.</span></h1>
-          <p class="page-subtitle">Mide el arco doloroso (60°–120°). Compara ambos brazos y analiza la desviación axial del tronco.</p>
+          <p class="page-subtitle">Mide el arco doloroso (60°–120°), separa subida concéntrica vs. bajada excéntrica y analiza la desviación del tronco.</p>
         </div>
         <div class="page-actions">
           <button class="btn-primary" style="padding: 11px 18px; font-size: 0.86rem;" onclick="openNewEvaluationModal()">+ Nueva evaluación</button>
@@ -809,11 +813,11 @@
       <div class="demo-mode-banner" id="demo-mode-banner">
         <div>
           <span class="demo-badge">Vista de ejemplo</span>
-          <strong>Estás visualizando datos ilustrativos de demostración.</strong> Estos valores muestran cómo se verán los KPI, curvas y tabla bilateral. Haz clic en <strong>"+ Nueva evaluación"</strong> para seleccionar una persona existente o registrar una nueva y abrir la cámara de captura.
+          <strong>Estás visualizando datos ilustrativos de demostración.</strong> Estos valores muestran cómo se verán los KPI, la división entre fase concéntrica (subida) y excéntrica (bajada) en el gráfico y la tabla bilateral. Haz clic en <strong>"+ Nueva evaluación"</strong> para evaluar a una persona real.
         </div>
       </div>
 
-      <!-- TARJETA DE PERSONA SELECCIONADA / EJEMPLO (SIN BOTÓN REDUNDANTE) -->
+      <!-- TARJETA DE PERSONA SELECCIONADA / EJEMPLO -->
       <div class="active-person-banner is-demo-card" id="active-person-banner">
         <div class="person-banner-left">
           <div class="avatar-circle is-demo-avatar" id="active-person-avatar">
@@ -858,11 +862,11 @@
           <div class="kpi-box-top">
             <div class="kpi-box-top-left">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <span>Tiempo en arco</span>
+              <span>Tiempo en arco (60°–120°)</span>
             </div>
           </div>
           <div class="kpi-box-val" id="kpi-pain-time">2.1 <small>s</small></div>
-          <div class="kpi-box-foot">Zona 60° – 120°</div>
+          <div class="kpi-box-foot" id="kpi-phase-breakdown">Concéntrico (Subida): 1.1s · Excéntrico (Bajada): 1.0s</div>
         </div>
 
         <div class="kpi-box" id="card-kpi-trunk">
@@ -880,11 +884,11 @@
           <div class="kpi-box-top">
             <div class="kpi-box-top-left">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
-              <span>Velocidad angular</span>
+              <span>Velocidad angular máx.</span>
             </div>
           </div>
           <div class="kpi-box-val" id="kpi-speed">34 <small>°/s</small></div>
-          <div class="kpi-box-foot" id="txt-fps">0 FPS en vivo</div>
+          <div class="kpi-box-foot" id="txt-fps">Subida: 32°/s · Bajada: 34°/s</div>
         </div>
       </div>
 
@@ -1024,9 +1028,10 @@
             <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--text);">El movimiento, en detalle</h2>
             <p style="font-size: 0.8rem; color: var(--text-muted);" id="detail-section-subtitle">Vista previa de curvas bilaterales e historial de muestra.</p>
           </div>
-          <div style="display: flex; align-items: center; gap: 14px; font-size: 0.78rem; font-weight: 700;">
+          <div style="display: flex; align-items: center; gap: 14px; font-size: 0.78rem; font-weight: 700; flex-wrap: wrap;">
             <span style="color: #8e5b9f;">━━ Hombro Derecho</span>
             <span style="color: #3282f6;">┄┄ Hombro Izquierdo</span>
+            <span style="color: #007791;">● Pico ROM (Concéntrico → Excéntrico)</span>
           </div>
         </div>
 
@@ -1035,11 +1040,15 @@
             <div class="card-header-flex">
               <div>
                 <div class="card-h3">Dinámica bilateral de abducción (° vs s)</div>
-                <div class="card-sub">Franja sombreada indica Arco Doloroso (60°–120°)</div>
+                <div class="card-sub">Franja morada = Arco Doloroso (60°–120°) · Marcador = cambio subida/bajada</div>
               </div>
             </div>
             <div class="chart-container">
               <canvas id="angleChart"></canvas>
+            </div>
+            <div class="phase-legend-strip">
+              <span><strong>Fase Concéntrica (Subida):</strong> Desde inicio hasta el pico máximo (●).</span>
+              <span><strong>Fase Excéntrica (Bajada):</strong> Descenso controlado desde el pico máximo (●).</span>
             </div>
           </div>
 
@@ -1061,7 +1070,8 @@
                     <th>Intento</th>
                     <th>Brazo</th>
                     <th>ROM Máx</th>
-                    <th>T. Arco</th>
+                    <th>Arco (Sub / Baj)</th>
+                    <th>Vel. Bajada</th>
                     <th>Tronco</th>
                     <th style="width: 36px;"></th>
                   </tr>
@@ -1310,8 +1320,8 @@
       </div>
 
       <div class="detail-grid-2">
-        <div class="card"><strong style="color: var(--primary);">01 · Inicio Manos Libres</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Muestra la palma abierta de la mano opuesta al hombro que vas a evaluar (con el sensor de mano activado) para iniciar la cuenta regresiva de 3 segundos.</p></div>
-        <div class="card"><strong style="color: var(--primary);">02 · Término Automático</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Al finalizar la elevación, desciende el brazo y mantén ambas manos y brazos pegados a los laterales de las caderas para detener el registro.</p></div>
+        <div class="card"><strong style="color: var(--primary);">01 · Fase Concéntrica vs. Excéntrica</strong><p style="font-size: 0.85rem; color: var(--text-muted);">El punto más alto de la curva marca la transición entre la elevación (concéntrico) y el descenso (excéntrico). En disquinesia escapular o pinzamiento subacromial, el descenso suele mostrar pérdida de control motor o aceleración brusca en el arco 60°–120°.</p></div>
+        <div class="card"><strong style="color: var(--primary);">02 · Inicio y Término Manos Libres</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Muestra la palma abierta de la mano opuesta para iniciar la cuenta regresiva de 3s. Baja ambos brazos pegados a las caderas para detener y guardar.</p></div>
         <div class="card"><strong style="color: var(--primary);">03 · Selección de Intentos</strong><p style="font-size: 0.85rem; color: var(--text-muted);">En el historial puedes marcar o desmarcar cada intento o eliminarlo. Solo los intentos seleccionados se incluyen en el PDF y gráfico.</p></div>
         <div class="card"><strong style="color: var(--primary);">04 · Compensación de Tronco</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Una inclinación lateral superior a 5° respecto a la vertical indica estrategia compensatoria del tronco.</p></div>
       </div>
@@ -1453,7 +1463,7 @@
     let lockedKpiState = null;
     let isHandSensorEnabled = true;
 
-    // DATOS DE DEMOSTRACIÓN PARA VISTA DE EJEMPLO (NO SON PERSONAS REALES)
+    // DATOS DE DEMOSTRACIÓN PARA VISTA DE EJEMPLO (CON FASE CONCÉNTRICA Y EXCÉNTRICA)
     const DEMO_RIGHT_POINTS = [
       {x: 0.0, y: 12}, {x: 0.8, y: 38}, {x: 1.6, y: 74}, {x: 2.5, y: 112},
       {x: 3.4, y: 142}, {x: 4.3, y: 118}, {x: 5.2, y: 68}, {x: 6.2, y: 15}
@@ -1463,11 +1473,76 @@
       {x: 3.6, y: 154}, {x: 4.5, y: 122}, {x: 5.4, y: 72}, {x: 6.3, y: 14}
     ];
     const DEMO_ATTEMPTS = [
-      { id: 1, side: 'Derecho', maxAngle: 142, painTime: '2.1', maxTrunk: 3, maxSpeed: 34, comp: 'No', points: DEMO_RIGHT_POINTS, selected: true, isDemo: true },
-      { id: 2, side: 'Izquierdo', maxAngle: 154, painTime: '1.8', maxTrunk: 2, maxSpeed: 38, comp: 'No', points: DEMO_LEFT_POINTS, selected: true, isDemo: true }
+      {
+        id: 1, side: 'Derecho', maxAngle: 142, painTime: '2.1',
+        concPainTime: '1.1', eccPainTime: '1.0',
+        concMaxSpeed: 32, eccMaxSpeed: 34,
+        maxTrunk: 3, maxSpeed: 34, comp: 'No',
+        points: DEMO_RIGHT_POINTS, selected: true, isDemo: true
+      },
+      {
+        id: 2, side: 'Izquierdo', maxAngle: 154, painTime: '1.8',
+        concPainTime: '0.9', eccPainTime: '0.9',
+        concMaxSpeed: 36, eccMaxSpeed: 38,
+        maxTrunk: 2, maxSpeed: 38, comp: 'No',
+        points: DEMO_LEFT_POINTS, selected: true, isDemo: true
+      }
     ];
 
     document.getElementById('strip-date').innerText = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    // =========================================================
+    // ANÁLISIS DE FASE CONCÉNTRICA (SUBIDA) VS EXCÉNTRICA (BAJADA)
+    // =========================================================
+    function analyzeConcentricEccentric(points) {
+      if (!points || points.length < 2) {
+        return {
+          peakIndex: -1,
+          peakPoint: null,
+          concPainTime: 0,
+          eccPainTime: 0,
+          concMaxSpeed: 0,
+          eccMaxSpeed: 0
+        };
+      }
+
+      let peakIndex = 0;
+      for (let i = 1; i < points.length; i++) {
+        if (points[i].y > points[peakIndex].y) {
+          peakIndex = i;
+        }
+      }
+
+      let concPainTime = 0;
+      let eccPainTime = 0;
+      let concMaxSpeed = 0;
+      let eccMaxSpeed = 0;
+
+      for (let i = 1; i < points.length; i++) {
+        const dt = Math.max(0, points[i].x - points[i - 1].x);
+        const da = Math.abs(points[i].y - points[i - 1].y);
+        const speed = dt > 0.01 ? Math.round(da / dt) : 0;
+        const midAngle = (points[i].y + points[i - 1].y) / 2;
+        const inPainZone = midAngle >= 60 && midAngle <= 120;
+
+        if (i <= peakIndex) {
+          if (inPainZone) concPainTime += dt;
+          if (speed > concMaxSpeed && speed < 350) concMaxSpeed = speed;
+        } else {
+          if (inPainZone) eccPainTime += dt;
+          if (speed > eccMaxSpeed && speed < 350) eccMaxSpeed = speed;
+        }
+      }
+
+      return {
+        peakIndex,
+        peakPoint: points[peakIndex],
+        concPainTime: parseFloat(concPainTime.toFixed(1)),
+        eccPainTime: parseFloat(eccPainTime.toFixed(1)),
+        concMaxSpeed,
+        eccMaxSpeed
+      };
+    }
 
     // =========================================================
     // VALIDACIÓN CON GONIÓMETRO (MARGEN DE ERROR)
@@ -1657,17 +1732,27 @@
       return peopleDB.find(p => p.id === activePersonId) || null;
     }
 
+    function updateChartDatasets(rightPts, leftPts) {
+      const rAnalysis = analyzeConcentricEccentric(rightPts);
+      const lAnalysis = analyzeConcentricEccentric(leftPts);
+
+      angleChart.data.datasets[0].data = rightPts || [];
+      angleChart.data.datasets[1].data = leftPts || [];
+      angleChart.data.datasets[2].data = rAnalysis.peakPoint ? [rAnalysis.peakPoint] : [];
+      angleChart.data.datasets[3].data = lAnalysis.peakPoint ? [lAnalysis.peakPoint] : [];
+      angleChart.update();
+    }
+
     function enterDemoMode() {
       activePersonId = null;
       attemptsHistory = JSON.parse(JSON.stringify(DEMO_ATTEMPTS));
       rightArmData = { points: DEMO_RIGHT_POINTS, maxRom: 142, painTime: 2.1, maxTrunk: 3 };
       leftArmData = { points: DEMO_LEFT_POINTS, maxRom: 154, painTime: 1.8, maxTrunk: 2 };
 
-      // Ocultar área de cámara y protocolos; mostrar solo vista de ejemplo
       document.getElementById('eval-capture-workspace').style.display = 'none';
       document.getElementById('eval-safety-banner').style.display = 'none';
       document.getElementById('btn-export-csv-eval').style.display = 'none';
-      document.getElementById('detail-section-subtitle').innerText = 'Vista previa ilustrativa de curvas bilaterales e historial de muestra.';
+      document.getElementById('detail-section-subtitle').innerText = 'Vista previa ilustrativa con transición concéntrica (subida) vs. excéntrica (bajada).';
 
       document.getElementById('eval-back-bar').style.display = 'none';
       document.getElementById('demo-mode-banner').style.display = 'flex';
@@ -1688,9 +1773,7 @@
       lockKpisFromAttempt(DEMO_ATTEMPTS[0]);
       document.getElementById('kpi-side-label').innerText = 'Hombro derecho (Ejemplo)';
 
-      angleChart.data.datasets[0].data = DEMO_RIGHT_POINTS;
-      angleChart.data.datasets[1].data = DEMO_LEFT_POINTS;
-      angleChart.update();
+      updateChartDatasets(DEMO_RIGHT_POINTS, DEMO_LEFT_POINTS);
 
       renderAttemptsTable();
       updateComparativeTable();
@@ -1850,7 +1933,6 @@
         return;
       }
 
-      // Mostrar área de captura (cámara + protocolos) y controles reales
       document.getElementById('eval-capture-workspace').style.display = 'grid';
       document.getElementById('eval-safety-banner').style.display = 'flex';
       document.getElementById('btn-export-csv-eval').style.display = 'inline-flex';
@@ -1862,10 +1944,17 @@
       const personBanner = document.getElementById('active-person-banner');
       personBanner.classList.remove('is-demo-card');
 
-      attemptsHistory = (p.attempts || []).map(a => ({
-        ...a,
-        selected: a.selected !== undefined ? a.selected : true
-      }));
+      attemptsHistory = (p.attempts || []).map(a => {
+        const phases = analyzeConcentricEccentric(a.points || []);
+        return {
+          ...a,
+          concPainTime: a.concPainTime !== undefined ? a.concPainTime : phases.concPainTime.toFixed(1),
+          eccPainTime: a.eccPainTime !== undefined ? a.eccPainTime : phases.eccPainTime.toFixed(1),
+          concMaxSpeed: a.concMaxSpeed !== undefined ? a.concMaxSpeed : phases.concMaxSpeed,
+          eccMaxSpeed: a.eccMaxSpeed !== undefined ? a.eccMaxSpeed : phases.eccMaxSpeed,
+          selected: a.selected !== undefined ? a.selected : true
+        };
+      });
       p.attempts = attemptsHistory;
 
       const avatarEl = document.getElementById('active-person-avatar');
@@ -1901,6 +1990,10 @@
         sideLabel: attempt.side === 'Izquierdo' ? 'Hombro izquierdo' : 'Hombro derecho',
         maxRom: attempt.maxAngle,
         painTime: attempt.painTime,
+        concPainTime: attempt.concPainTime || '0.0',
+        eccPainTime: attempt.eccPainTime || '0.0',
+        concMaxSpeed: attempt.concMaxSpeed || 0,
+        eccMaxSpeed: attempt.eccMaxSpeed || 0,
         maxTrunk: attempt.maxTrunk,
         maxSpeed: attempt.maxSpeed || 0
       };
@@ -1914,12 +2007,14 @@
         ? `${lockedKpiState.sideLabel} (Último evaluado)`
         : `${lockedKpiState.sideLabel} (Ejemplo)`;
       document.getElementById('kpi-pain-time').innerHTML = `${lockedKpiState.painTime} <small>s</small>`;
+      document.getElementById('kpi-phase-breakdown').innerText = `Subida (Conc.): ${lockedKpiState.concPainTime}s · Bajada (Exc.): ${lockedKpiState.eccPainTime}s`;
       document.getElementById('kpi-trunk-angle').innerHTML = `${lockedKpiState.maxTrunk} <small>°</small>`;
       const isComp = lockedKpiState.maxTrunk > TRUNK_LIMIT_DEG;
       document.getElementById('kpi-comp-status').innerText = isComp
         ? `Compensación (>${TRUNK_LIMIT_DEG}°)`
         : `Tronco alineado (≤${TRUNK_LIMIT_DEG}°)`;
       document.getElementById('kpi-speed').innerHTML = `${lockedKpiState.maxSpeed} <small>°/s</small>`;
+      document.getElementById('txt-fps').innerText = `Subida: ${lockedKpiState.concMaxSpeed}°/s · Bajada: ${lockedKpiState.eccMaxSpeed}°/s`;
 
       const badge = document.getElementById('kpi-state-badge');
       badge.style.display = 'inline-block';
@@ -1940,6 +2035,7 @@
       document.getElementById('kpi-max-angle').innerHTML = '— <small>°</small>';
       document.getElementById('kpi-side-label').innerText = selectedSide === 'left' ? 'Hombro izquierdo' : 'Hombro derecho';
       document.getElementById('kpi-pain-time').innerHTML = '— <small>s</small>';
+      document.getElementById('kpi-phase-breakdown').innerText = 'Subida (Conc.): — · Bajada (Exc.): —';
       document.getElementById('kpi-trunk-angle').innerHTML = '— <small>°</small>';
       document.getElementById('kpi-comp-status').innerText = `Tronco alineado (≤ ${TRUNK_LIMIT_DEG}°)`;
       document.getElementById('kpi-speed').innerHTML = '— <small>°/s</small>';
@@ -1970,9 +2066,7 @@
         savePeopleDB();
       }
 
-      angleChart.data.datasets[0].data = rightArmData.points;
-      angleChart.data.datasets[1].data = leftArmData.points;
-      angleChart.update();
+      updateChartDatasets(rightArmData.points, leftArmData.points);
 
       renderAttemptsTable();
       updateComparativeTable();
@@ -2249,16 +2343,16 @@
       let y = 185;
       doc.setFont("helvetica", "bold");
       doc.setFontSize(11);
-      doc.text(`4. DETALLE DE INTENTOS INCLUIDOS (${selectedAttempts.length})`, 14, y);
+      doc.text(`4. DESGLOSE CONCÉNTRICO / EXCÉNTRICO DE INTENTOS (${selectedAttempts.length})`, 14, y);
       y += 7;
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(9);
+      doc.setFontSize(8.5);
       if (selectedAttempts.length === 0) {
         doc.text("Sin intentos seleccionados.", 14, y);
         y += 7;
       } else {
         selectedAttempts.forEach(a => {
-          doc.text(`Intento ${a.id} (${a.side}): ROM Máx ${a.maxAngle}° | Tiempo en arco: ${a.painTime}s | Desv. Tronco: ${a.maxTrunk}° (${a.comp}) | Vel. Máx: ${a.maxSpeed || 0}°/s`, 14, y);
+          doc.text(`Intento ${a.id} (${a.side}): ROM ${a.maxAngle}° | Arco Subida: ${a.concPainTime || 0}s / Bajada: ${a.eccPainTime || 0}s | Vel. Bajada: ${a.eccMaxSpeed || 0}°/s | Tronco: ${a.maxTrunk}°`, 14, y);
           y += 6;
         });
       }
@@ -2276,7 +2370,7 @@
     }
 
     // =========================================================
-    // PROCESAMIENTO DE POSE Y MANOS (DETECCIÓN GESTUAL)
+    // PROCESAMIENTO DE POSE Y MANOS + PLUGIN VISUAL CONCÉNTRICO/EXCÉNTRICO
     // =========================================================
     const videoElement = document.getElementById('webcam');
     const canvasElement = document.getElementById('output_canvas');
@@ -2311,16 +2405,50 @@
     let leftArmData = { points: [], maxRom: null, painTime: null, maxTrunk: null };
 
     const ctxChart = document.getElementById('angleChart').getContext('2d');
-    const painZonePlugin = {
-      id: 'painZone',
+    const painZoneAndPhasePlugin = {
+      id: 'painZoneAndPhase',
       beforeDraw(chart) {
-        const { ctx, chartArea: { left, width }, scales: { y } } = chart;
-        if (!y) return;
+        const { ctx, chartArea: { left, top, width, bottom }, scales: { x, y } } = chart;
+        if (!y || !x) return;
+
+        // 1. Franja horizontal de Arco Doloroso (60° - 120°)
         const yTop = y.getPixelForValue(120);
         const yBottom = y.getPixelForValue(60);
         ctx.save();
-        ctx.fillStyle = 'rgba(209, 187, 212, 0.30)';
+        ctx.fillStyle = 'rgba(209, 187, 212, 0.28)';
         ctx.fillRect(left, yTop, width, yBottom - yTop);
+
+        // 2. Línea vertical divisoria en el pico máximo (Concéntrico vs Excéntrico)
+        const rPts = chart.data.datasets[0].data || [];
+        const lPts = chart.data.datasets[1].data || [];
+        const activePts = rPts.length > 0 ? rPts : lPts;
+
+        if (activePts.length > 2) {
+          let peak = activePts[0];
+          for (let i = 1; i < activePts.length; i++) {
+            if (activePts[i].y > peak.y) peak = activePts[i];
+          }
+          const peakX = x.getPixelForValue(peak.x);
+          if (peakX >= left && peakX <= left + width) {
+            ctx.beginPath();
+            ctx.setLineDash([4, 4]);
+            ctx.moveTo(peakX, top);
+            ctx.lineTo(peakX, bottom);
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = 'rgba(0, 119, 145, 0.65)';
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillStyle = '#005d72';
+            if (peakX - left > 65) {
+              ctx.fillText('← SUBIDA (Conc.)', peakX - 88, top + 14);
+            }
+            if ((left + width) - peakX > 65) {
+              ctx.fillText('BAJADA (Exc.) →', peakX + 6, top + 14);
+            }
+          }
+        }
         ctx.restore();
       }
     };
@@ -2349,12 +2477,39 @@
             fill: false,
             tension: 0.15,
             pointRadius: 0
+          },
+          {
+            label: 'Pico Der. (Cambio fase)',
+            data: [],
+            borderColor: '#ffffff',
+            backgroundColor: '#007791',
+            borderWidth: 2,
+            pointRadius: 6,
+            pointHoverRadius: 7,
+            showLine: false
+          },
+          {
+            label: 'Pico Izq. (Cambio fase)',
+            data: [],
+            borderColor: '#ffffff',
+            backgroundColor: '#007791',
+            borderWidth: 2,
+            pointRadius: 6,
+            pointHoverRadius: 7,
+            showLine: false
           }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            labels: {
+              filter: (item) => item.datasetIndex < 2
+            }
+          }
+        },
         scales: {
           x: {
             type: 'linear',
@@ -2370,7 +2525,7 @@
         },
         animation: false
       },
-      plugins: [painZonePlugin]
+      plugins: [painZoneAndPhasePlugin]
     });
 
     function speak(text) {
@@ -2387,7 +2542,7 @@
       speak(
         "Protocolo de evaluación en KineArc. " +
         "Si el sensor de mano está activado, muestra la palma abierta de la mano contraria al hombro evaluado para iniciar la cuenta regresiva de tres segundos. " +
-        "Realiza la elevación lateral lenta sin inclinar el tronco más de cinco grados. " +
+        "Realiza la elevación lateral lenta y controla el descenso sin inclinar el tronco más de cinco grados. " +
         "Para detener y guardar la evaluación, desciende ambos brazos y pega ambas manos a los laterales de tus caderas."
       );
     }
@@ -2435,7 +2590,9 @@
       const now = performance.now();
       frameTimestamps.push(now);
       while (frameTimestamps.length > 0 && frameTimestamps[0] <= now - 1000) frameTimestamps.shift();
-      document.getElementById('txt-fps').innerText = `${frameTimestamps.length} FPS en vivo`;
+      if (!lockedKpiState) {
+        document.getElementById('txt-fps').innerText = `${frameTimestamps.length} FPS en vivo`;
+      }
 
       canvasCtx.save();
       canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
@@ -2531,6 +2688,9 @@
 
             document.getElementById('kpi-max-angle').innerHTML = `${maxAngle} <small>°</small>`;
             document.getElementById('kpi-pain-time').innerHTML = `${timeInPainZone.toFixed(1)} <small>s</small>`;
+            document.getElementById('kpi-phase-breakdown').innerText = currentAngle >= maxAngle
+              ? 'Fase actual: Concéntrica (Subida)'
+              : 'Fase actual: Excéntrica (Bajada)';
             document.getElementById('kpi-trunk-angle').innerHTML = `${maxTrunkDeviation} <small>°</small>`;
             document.getElementById('kpi-comp-status').innerText = (maxTrunkDeviation > TRUNK_LIMIT_DEG)
               ? `Compensación (>${TRUNK_LIMIT_DEG}°)`
@@ -2671,7 +2831,12 @@
 
     function updateChartWithTime(sec, angle) {
       const datasetIndex = selectedSide === 'right' ? 0 : 1;
-      angleChart.data.datasets[datasetIndex].data.push({ x: sec, y: angle });
+      const peakDatasetIndex = selectedSide === 'right' ? 2 : 3;
+      const pts = angleChart.data.datasets[datasetIndex].data;
+      pts.push({ x: sec, y: angle });
+
+      const analysis = analyzeConcentricEccentric(pts);
+      angleChart.data.datasets[peakDatasetIndex].data = analysis.peakPoint ? [analysis.peakPoint] : [];
       angleChart.update();
     }
 
@@ -2753,11 +2918,14 @@
       document.getElementById('kpi-side-label').innerText = selectedSide === 'left' ? 'Hombro izquierdo' : 'Hombro derecho';
       document.getElementById('kpi-max-angle').innerHTML = '0 <small>°</small>';
       document.getElementById('kpi-pain-time').innerHTML = '0.0 <small>s</small>';
+      document.getElementById('kpi-phase-breakdown').innerText = 'Subida (Conc.): 0.0s · Bajada (Exc.): 0.0s';
       document.getElementById('kpi-trunk-angle').innerHTML = '0 <small>°</small>';
       document.getElementById('kpi-speed').innerHTML = '0 <small>°/s</small>';
       
       const datasetIndex = selectedSide === 'right' ? 0 : 1;
+      const peakDatasetIndex = selectedSide === 'right' ? 2 : 3;
       angleChart.data.datasets[datasetIndex].data = [];
+      angleChart.data.datasets[peakDatasetIndex].data = [];
       angleChart.update();
     }
 
@@ -2840,12 +3008,17 @@
       const attemptNum = attemptsHistory.length + 1;
       const isComp = maxTrunkDeviation > TRUNK_LIMIT_DEG;
       const currentPoints = [...angleChart.data.datasets[selectedSide === 'right' ? 0 : 1].data];
+      const phases = analyzeConcentricEccentric(currentPoints);
 
       const attemptData = {
         id: attemptNum,
         side: selectedSide === 'left' ? 'Izquierdo' : 'Derecho',
         maxAngle,
         painTime: timeInPainZone.toFixed(1),
+        concPainTime: phases.concPainTime.toFixed(1),
+        eccPainTime: phases.eccPainTime.toFixed(1),
+        concMaxSpeed: phases.concMaxSpeed,
+        eccMaxSpeed: phases.eccMaxSpeed,
         maxTrunk: maxTrunkDeviation,
         maxSpeed: maxAngularSpeed,
         comp: isComp ? 'Sí' : 'No',
@@ -2866,7 +3039,7 @@
       if (attemptsHistory.length === 0) {
         summaryEl.innerText = 'Selecciona los intentos válidos para el reporte';
         if (chkAll) chkAll.checked = false;
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">Aún no hay datos. Realiza un intento para visualizar.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 30px;">Aún no hay datos. Realiza un intento para visualizar.</td></tr>';
         return;
       }
 
@@ -2884,7 +3057,8 @@
           <td><strong>#${a.id}</strong></td>
           <td><span style="color: ${a.side === 'Izquierdo' ? LEFT_ARM_COLOR : RIGHT_ARM_COLOR}; font-weight: 700;">${a.side}</span></td>
           <td><strong>${a.maxAngle}°</strong></td>
-          <td>${a.painTime}s</td>
+          <td>${a.painTime}s <small style="color: var(--text-muted); display:block;">(${a.concPainTime || 0}s / ${a.eccPainTime || 0}s)</small></td>
+          <td>${a.eccMaxSpeed || 0}°/s</td>
           <td>${a.maxTrunk}° (${a.comp})</td>
           <td>
             ${a.isDemo ? '' : `<button class="btn-icon-del" onclick="deleteAttempt(${idx})" title="Borrar intento">
@@ -2927,9 +3101,9 @@
       if (!p) return alert("Selecciona o registra una persona real antes de exportar datos en CSV.");
       const selectedAttempts = attemptsHistory.filter(a => a.selected);
       if (selectedAttempts.length === 0) return alert("Selecciona al menos un intento en la tabla para exportar.");
-      let csv = "Persona,Intento,Brazo,ROM_Maximo,Tiempo_Arco_s,Desviacion_Tronco_deg,Velocidad_Max_deg_s,Compensacion_Mayor_5deg\n";
+      let csv = "Persona,Intento,Brazo,ROM_Maximo,Tiempo_Arco_Total_s,Arco_Subida_Concentrico_s,Arco_Bajada_Excentrico_s,Vel_Subida_deg_s,Vel_Bajada_deg_s,Desviacion_Tronco_deg,Compensacion_Mayor_5deg\n";
       const pName = `${p.lastName} ${p.firstName}`;
-      selectedAttempts.forEach(a => csv += `"${pName}",${a.id},${a.side},${a.maxAngle},${a.painTime},${a.maxTrunk},${a.maxSpeed || 0},${a.comp}\n`);
+      selectedAttempts.forEach(a => csv += `"${pName}",${a.id},${a.side},${a.maxAngle},${a.painTime},${a.concPainTime || 0},${a.eccPainTime || 0},${a.concMaxSpeed || 0},${a.eccMaxSpeed || 0},${a.maxTrunk},${a.comp}\n`);
       const link = document.createElement("a");
       link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
       link.download = `reporte_${pName.replace(/\s+/g, '_')}.csv`;
