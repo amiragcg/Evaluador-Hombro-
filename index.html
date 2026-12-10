@@ -413,6 +413,56 @@
     .cam-foot-left { position: absolute; bottom: 14px; left: 14px; font-size: 0.68rem; color: #94a3b8; }
     .overlay-countdown { position: absolute; font-size: 5rem; font-weight: 900; color: #ffffff; text-shadow: 0 0 24px rgba(0, 119, 145, 0.95); }
 
+    /* BARRA DE REPRODUCCIÓN DE VIDEO LOCAL (SCRUBBER PROFESIONAL) */
+    .video-scrubber-panel {
+      background: #1a282b;
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      color: #f1f5f9;
+      border: 1px solid #2d4247;
+    }
+    .scrubber-top-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-vid-ctrl {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-vid-ctrl:hover { background: var(--primary); border-color: var(--primary); }
+    .scrubber-slider {
+      flex: 1;
+      accent-color: #a855f7;
+      cursor: pointer;
+      height: 6px;
+    }
+    .scrubber-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      min-width: 96px;
+      text-align: right;
+    }
+    .scrubber-hint-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: #94a3b8;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .cam-controls-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     .cam-device-label { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text-muted); flex-wrap: wrap; }
     .cam-buttons { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -769,7 +819,7 @@
           <span class="feature-step">Paso 02 · Captura</span>
           <strong style="font-size: 1rem;">Cámara web o video local</strong>
           <p style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.5;">
-            Analiza el movimiento en vivo desde la cámara o carga grabaciones previas en plano frontal o escapular con alerta de desviación de tronco (&gt; 5°).
+            Analiza el movimiento en vivo desde la cámara o carga grabaciones previas seleccionando los fotogramas exactos con la barra de tiempo.
           </p>
         </div>
 
@@ -928,9 +978,22 @@
             </div>
           </div>
 
-          <div id="file-input-container" style="display: none; background: var(--primary-light); padding: 10px; border-radius: 8px; border: 1px dashed var(--primary);">
-            <input type="file" id="video-file-input" accept="video/mp4,video/webm,video/quicktime" onchange="handleFileUpload(event)">
+          <!-- BARRA INTERACTIVA DE VIDEO LOCAL (SCRUBBER DE FOTOGRAMAS) -->
+          <div id="video-scrubber-panel" class="video-scrubber-panel">
+            <div class="scrubber-top-row">
+              <button type="button" class="btn-vid-ctrl" id="btn-vid-playpause" onclick="toggleVideoPlayPause()">▶ Reproducir</button>
+              <button type="button" class="btn-vid-ctrl" onclick="stepVideoFrame(-1)" title="Retroceder 1 fotograma">-1f</button>
+              <button type="button" class="btn-vid-ctrl" onclick="stepVideoFrame(1)" title="Avanzar 1 fotograma">+1f</button>
+              <input type="range" id="video-timeline-slider" class="scrubber-slider" min="0" max="100" step="0.01" value="0" oninput="onScrubVideo(this.value)">
+              <span id="video-time-display" class="scrubber-time">00:00.0 / 00:00.0</span>
+            </div>
+            <div class="scrubber-hint-row">
+              <span>Arrastra la barra hasta el inicio del gesto y presiona <strong>Iniciar intento</strong> para analizar ese tramo.</span>
+              <button type="button" class="btn-vid-ctrl" style="background: rgba(217,83,79,0.25); border-color: rgba(217,83,79,0.5);" onclick="exitLocalVideoMode()">Cerrar video</button>
+            </div>
           </div>
+
+          <input type="file" id="video-file-input" accept="video/mp4,video/webm,video/quicktime" style="display: none;" onchange="handleFileUpload(event)">
 
           <div class="cam-controls-bar">
             <div class="cam-device-label">
@@ -961,7 +1024,10 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 <span>Activar cámara</span>
               </button>
-              <button class="btn-ghost" onclick="toggleFileBox()">Cargar video</button>
+              <button class="btn-outline" onclick="triggerVideoPicker()" style="padding: 8px 12px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                <span>Cargar video</span>
+              </button>
             </div>
           </div>
 
@@ -1021,7 +1087,7 @@
           </div>
 
           <div class="step-list">
-            <div class="step-row active" id="step-row-1"><span class="step-circle">1</span><span>Seleccionar persona y activar cámara</span></div>
+            <div class="step-row active" id="step-row-1"><span class="step-circle">1</span><span>Seleccionar persona y activar cámara o video</span></div>
             <div class="step-row" id="step-row-2"><span class="step-circle">2</span><span>Mostrar palma contraria o presionar iniciar</span></div>
             <div class="step-row" id="step-row-3"><span class="step-circle">3</span><span>Bajar ambos brazos o presionar detener</span></div>
           </div>
@@ -1340,7 +1406,7 @@
 
       <div class="detail-grid-2">
         <div class="card"><strong style="color: var(--primary);">01 · Fase Concéntrica vs. Excéntrica</strong><p style="font-size: 0.85rem; color: var(--text-muted);">El punto más alto de la curva marca la transición entre la elevación (concéntrico) y el descenso (excéntrico). En disquinesia escapular o pinzamiento subacromial, el descenso suele mostrar pérdida de control motor o aceleración brusca en el arco 60°–120°.</p></div>
-        <div class="card"><strong style="color: var(--primary);">02 · Inicio y Término Manos Libres</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Muestra la palma abierta de la mano opuesta por encima del hombro para iniciar la cuenta regresiva de 3s. Baja ambos brazos pegados a las caderas para detener y guardar, o presiona Cancelar si se activó por error.</p></div>
+        <div class="card"><strong style="color: var(--primary);">02 · Selección de Fotogramas en Video</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Al cargar un video local, utiliza la barra deslizadora o los botones -1f / +1f debajo del visor para ubicar el instante exacto en que comienza la abducción y presiona "Iniciar intento".</p></div>
         <div class="card"><strong style="color: var(--primary);">03 · Selección de Intentos</strong><p style="font-size: 0.85rem; color: var(--text-muted);">En el historial puedes marcar o desmarcar cada intento o eliminarlo. Solo los intentos seleccionados se incluyen en el PDF y gráfico.</p></div>
         <div class="card"><strong style="color: var(--primary);">04 · Compensación de Tronco</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Una inclinación lateral superior a 5° respecto a la vertical indica estrategia compensatoria del tronco.</p></div>
       </div>
@@ -1481,7 +1547,7 @@
     let tempPhotoBase64 = null;
     let lockedKpiState = null;
     let isHandSensorEnabled = true;
-    let cameraFacingMode = 'user'; // 'user' = frontal, 'environment' = trasera
+    let cameraFacingMode = 'user';
     let currentPlane = 'Frontal';
 
     // DATOS DE DEMOSTRACIÓN PARA VISTA DE EJEMPLO
@@ -1663,6 +1729,7 @@
     function returnToExampleEvaluation() {
       if (isCountingDown || isTesting) cancelActiveRun();
       if (isCameraActive) stopCameraStream();
+      exitLocalVideoMode();
       enterDemoMode();
       document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -2236,9 +2303,8 @@
       updateCamFooterText();
     }
 
-    function toggleFileBox() {
-      const box = document.getElementById('file-input-container');
-      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    function triggerVideoPicker() {
+      document.getElementById('video-file-input').click();
     }
 
     function downloadRealPDF() {
@@ -2352,6 +2418,7 @@
     
     let isCameraActive = false;
     let cameraAnimationFrameId = null;
+    let videoLoopFrameId = null;
     let currentMediaStream = null;
     let sourceMode = 'webcam';
     let selectedSide = 'right';
@@ -2507,7 +2574,7 @@
       frameTimestamps.push(now);
       while (frameTimestamps.length > 0 && frameTimestamps[0] <= now - 1000) frameTimestamps.shift();
       if (!lockedKpiState && !isTesting && !isCountingDown) {
-        document.getElementById('txt-fps').innerText = `${frameTimestamps.length} FPS en vivo`;
+        document.getElementById('txt-fps').innerText = sourceMode === 'file' ? 'Video listo' : `${frameTimestamps.length} FPS en vivo`;
       }
 
       const mirror = shouldMirrorCanvas();
@@ -2562,11 +2629,10 @@
 
           if (!isTesting && !isCountingDown && getActivePerson()) {
             let nonEvalPalmDetected = false;
-            if (isHandSensorEnabled && latestHandResults && latestHandResults.multiHandLandmarks && nonEvalWrist && nonEvalShoulder) {
+            if (isHandSensorEnabled && sourceMode === 'webcam' && latestHandResults && latestHandResults.multiHandLandmarks && nonEvalWrist && nonEvalShoulder) {
               for (const handLm of latestHandResults.multiHandLandmarks) {
                 const handWrist = handLm[0];
                 const isNearNonEvalWrist = dist2D(handWrist, nonEvalWrist) < 0.14;
-                // Exige que la palma esté levantada por encima del nivel del hombro para evitar falsos positivos
                 const isHandAboveShoulder = nonEvalWrist.y < nonEvalShoulder.y - 0.03;
                 if (isNearNonEvalWrist && isHandAboveShoulder && isOpenPalm(handLm)) {
                   nonEvalPalmDetected = true;
@@ -2585,13 +2651,16 @@
               }
             } else {
               palmHoldFrames = 0;
-              document.getElementById('cam-signal-pill').innerText = "POSE DETECTADA";
+              document.getElementById('cam-signal-pill').innerText = sourceMode === 'file' ? `ÁNGULO: ${currentAngle}°` : "POSE DETECTADA";
               document.getElementById('cam-signal-pill').classList.remove('gesture-ready');
             }
           }
 
           if (isTesting) {
-            const elapsedSec = parseFloat(((now - testStartTime) / 1000).toFixed(2));
+            const elapsedSec = sourceMode === 'file'
+              ? parseFloat(Math.max(0, videoElement.currentTime - testStartTime).toFixed(2))
+              : parseFloat(((now - testStartTime) / 1000).toFixed(2));
+
             if (currentAngle > maxAngle) maxAngle = currentAngle;
             if (trunkDeviation > maxTrunkDeviation) maxTrunkDeviation = trunkDeviation;
             if (instSpeed > maxAngularSpeed) maxAngularSpeed = instSpeed;
@@ -2611,7 +2680,7 @@
               : `Tronco alineado (≤${TRUNK_LIMIT_DEG}°)`;
             document.getElementById('kpi-speed').innerHTML = `${instSpeed} <small>°/s</small>`;
 
-            if (elapsedSec > 1.8 && rightWrist && leftWrist) {
+            if (sourceMode === 'webcam' && elapsedSec > 1.8 && rightWrist && leftWrist) {
               const shoulderWidth = Math.max(dist2D(leftShoulder, rightShoulder), 0.12);
               const bothArmsDown = rightAngle <= 18 && leftAngle <= 18;
               const rightHandAtSide = dist2D(rightWrist, rightHip) < shoulderWidth * 0.65 && rightWrist.y > rightHip.y - 0.08;
@@ -2749,29 +2818,134 @@
       angleChart.update();
     }
 
+    // =========================================================
+    // REPRODUCTOR Y SCRUBBER DE VIDEO LOCAL (FOTOGRAMAS)
+    // =========================================================
+    function formatVideoTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '00:00.0';
+      const mins = Math.floor(sec / 60);
+      const secs = (sec % 60).toFixed(1).padStart(4, '0');
+      return `${String(mins).padStart(2, '0')}:${secs}`;
+    }
+
+    function updateScrubberUI() {
+      const slider = document.getElementById('video-timeline-slider');
+      const timeDisplay = document.getElementById('video-time-display');
+      const playBtn = document.getElementById('btn-vid-playpause');
+      if (!slider || sourceMode !== 'file') return;
+
+      const dur = videoElement.duration || 0;
+      const cur = videoElement.currentTime || 0;
+      slider.max = dur > 0 ? dur : 100;
+      slider.value = cur;
+      timeDisplay.innerText = `${formatVideoTime(cur)} / ${formatVideoTime(dur)}`;
+      playBtn.innerText = videoElement.paused ? '▶ Reproducir' : '⏸ Pausar';
+    }
+
+    async function renderSingleVideoFrame() {
+      if (sourceMode !== 'file' || videoElement.readyState < 2) return;
+      await pose.send({ image: videoElement });
+      updateScrubberUI();
+    }
+
     function handleFileUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
       if (isCameraActive) stopCameraStream();
+      if (videoLoopFrameId) cancelAnimationFrame(videoLoopFrameId);
+
       sourceMode = 'file';
       updateCamFooterText();
+
+      const scrubberPanel = document.getElementById('video-scrubber-panel');
+      scrubberPanel.style.display = 'flex';
+      document.getElementById('cam-gesture-guide').style.display = 'none';
+
       videoElement.src = URL.createObjectURL(file);
-      videoElement.play();
-      document.getElementById('btn-rec').disabled = false;
-      document.getElementById('cam-status-text').innerText = "VIDEO LOCAL";
-      async function processFrame() {
-        if (!videoElement.paused && !videoElement.ended && sourceMode === 'file') {
-          if (isHandSensorEnabled) await hands.send({ image: videoElement });
-          await pose.send({ image: videoElement });
-          requestAnimationFrame(processFrame);
+      videoElement.load();
+
+      videoElement.onloadedmetadata = async () => {
+        videoElement.currentTime = 0;
+        document.getElementById('btn-rec').disabled = false;
+        document.getElementById('cam-status-pill').classList.add('live');
+        document.getElementById('cam-status-text').innerText = "VIDEO LOCAL";
+        updateScrubberUI();
+      };
+
+      videoElement.onseeked = async () => {
+        if (videoElement.paused && sourceMode === 'file') {
+          await renderSingleVideoFrame();
         }
+      };
+
+      videoElement.onplay = () => {
+        updateScrubberUI();
+        const processVideoLoop = async () => {
+          if (!videoElement.paused && !videoElement.ended && sourceMode === 'file') {
+            await pose.send({ image: videoElement });
+            updateScrubberUI();
+            videoLoopFrameId = requestAnimationFrame(processVideoLoop);
+          }
+        };
+        videoLoopFrameId = requestAnimationFrame(processVideoLoop);
+      };
+
+      videoElement.onpause = () => {
+        updateScrubberUI();
+      };
+
+      videoElement.onended = () => {
+        updateScrubberUI();
+        if (isTesting) {
+          finishTestExecution();
+        }
+      };
+    }
+
+    function toggleVideoPlayPause() {
+      if (sourceMode !== 'file') return;
+      if (videoElement.paused) {
+        if (videoElement.ended) videoElement.currentTime = 0;
+        videoElement.play();
+      } else {
+        videoElement.pause();
       }
-      videoElement.onplay = () => processFrame();
+    }
+
+    function stepVideoFrame(dir) {
+      if (sourceMode !== 'file') return;
+      videoElement.pause();
+      const step = 1 / 30;
+      const target = Math.max(0, Math.min(videoElement.duration || 0, videoElement.currentTime + dir * step));
+      videoElement.currentTime = target;
+    }
+
+    function onScrubVideo(val) {
+      if (sourceMode !== 'file') return;
+      videoElement.pause();
+      videoElement.currentTime = parseFloat(val);
+    }
+
+    function exitLocalVideoMode() {
+      if (videoLoopFrameId) cancelAnimationFrame(videoLoopFrameId);
+      videoElement.pause();
+      videoElement.removeAttribute('src');
+      videoElement.load();
+      document.getElementById('video-file-input').value = '';
+      document.getElementById('video-scrubber-panel').style.display = 'none';
+      document.getElementById('cam-gesture-guide').style.display = 'block';
+      sourceMode = 'webcam';
+      updateCamFooterText();
+      document.getElementById('cam-status-pill').classList.remove('live');
+      document.getElementById('cam-status-text').innerText = "SIN CÁMARA";
+      document.getElementById('btn-rec').disabled = true;
+      canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
     }
 
     function toggleSilhouette() { showSilhouette = !showSilhouette; }
 
     async function startCameraStream() {
+      if (sourceMode === 'file') exitLocalVideoMode();
       stopCameraStream();
       sourceMode = 'webcam';
       updateCamFooterText();
@@ -2825,7 +2999,7 @@
       document.getElementById('btn-cam').innerHTML = `<span>Activar cámara</span>`;
       document.getElementById('cam-status-pill').classList.remove('live');
       document.getElementById('cam-status-text').innerText = "SIN CÁMARA";
-      document.getElementById('btn-rec').disabled = true;
+      if (sourceMode === 'webcam') document.getElementById('btn-rec').disabled = true;
     }
 
     function toggleCamera() {
@@ -2851,6 +3025,9 @@
         document.getElementById('cam-gesture-hint').innerText = side === 'left'
           ? 'Muestra la palma derecha para iniciar Hombro Izquierdo.'
           : 'Muestra la palma izquierda para iniciar Hombro Derecho.';
+      }
+      if (sourceMode === 'file' && videoElement.paused) {
+        renderSingleVideoFrame();
       }
     }
 
@@ -2926,11 +3103,19 @@
 
     function startGuidedTest() {
       if (isCountingDown || isTesting) return;
-      isCountingDown = true;
       prepareNewRunMetrics();
       document.getElementById('step-row-2').classList.add('active');
       document.getElementById('step-row-3').classList.add('active');
 
+      // En modo video local inicia directamente desde el fotograma seleccionado
+      if (sourceMode === 'file') {
+        if (videoElement.ended) videoElement.currentTime = 0;
+        if (videoElement.paused) videoElement.play();
+        runTestExecution();
+        return;
+      }
+
+      isCountingDown = true;
       const btnRec = document.getElementById('btn-rec');
       btnRec.className = "btn-danger";
       btnRec.innerHTML = `<span>Cancelar cuenta regresiva</span>`;
@@ -2961,7 +3146,7 @@
     function runTestExecution() {
       isTesting = true;
       neutralHoldFrames = 0;
-      testStartTime = performance.now();
+      testStartTime = sourceMode === 'file' ? videoElement.currentTime : performance.now();
       const signalPill = document.getElementById('cam-signal-pill');
       signalPill.innerText = "GRABANDO INTENTO";
       signalPill.classList.remove('gesture-ready');
@@ -2974,9 +3159,11 @@
 
       const duration = parseInt(document.getElementById('select-duration').value) || 15000;
       if (testTimeout) clearTimeout(testTimeout);
-      testTimeout = setTimeout(() => {
-        if (isTesting) finishTestExecution();
-      }, duration);
+      if (sourceMode === 'webcam') {
+        testTimeout = setTimeout(() => {
+          if (isTesting) finishTestExecution();
+        }, duration);
+      }
     }
 
     function finishTestExecution() {
@@ -2984,9 +3171,12 @@
       isCountingDown = false;
       neutralHoldFrames = 0;
       if (testTimeout) clearTimeout(testTimeout);
+      if (sourceMode === 'file' && !videoElement.paused) {
+        videoElement.pause();
+      }
       
       const signalPill = document.getElementById('cam-signal-pill');
-      signalPill.innerText = "POSE DETECTADA";
+      signalPill.innerText = sourceMode === 'file' ? "TRAMO GUARDADO" : "POSE DETECTADA";
       signalPill.classList.remove('recording');
 
       const btnRec = document.getElementById('btn-rec');
