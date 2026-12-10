@@ -439,6 +439,7 @@
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
     .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-danger:hover { background: #c9302c; }
     .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
     .btn-outline:hover { background: var(--primary-light); border-color: var(--primary); }
     .btn-ghost { background: transparent; color: var(--text-muted); border: none; padding: 6px 10px; }
@@ -834,7 +835,7 @@
 
       <div class="safety-banner" id="eval-safety-banner" style="display: none;">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-        <span><strong>Control sin manos:</strong> Con el sensor de mano activado, muestra la palma de la mano contraria para iniciar la cuenta de 3s. Baja ambos brazos pegados al cuerpo para detener y guardar.</span>
+        <span><strong>Control sin manos:</strong> Con el sensor de mano activado, muestra la palma de la mano contraria para iniciar la cuenta de 3s. Baja ambos brazos pegados al cuerpo para detener y guardar (o presiona Cancelar).</span>
       </div>
 
       <div class="status-strip">
@@ -920,7 +921,7 @@
 
             <div class="overlay-countdown" id="overlay-count" style="display: none;">3</div>
 
-            <div class="cam-foot-left" id="cam-plane-foot">PLANO FRONTAL · Video local</div>
+            <div class="cam-foot-left" id="cam-plane-foot">PLANO FRONTAL · Cámara frontal</div>
             <div class="cam-guide-box" id="cam-gesture-guide">
               <strong id="cam-gesture-title">Sensor de mano activo</strong>
               <span id="cam-gesture-hint">Muestra la palma izquierda para iniciar Hombro Derecho.</span>
@@ -942,6 +943,17 @@
                 </svg>
                 <span id="txt-hand-sensor-status">Sensor mano: ON</span>
               </button>
+
+              <button type="button" id="btn-flip-camera" class="btn-outline" onclick="flipCamera()" style="padding: 6px 11px; font-size: 0.76rem;" title="Alternar entre cámara frontal y trasera (ideal para celulares)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                  <path d="M3 3v5h5"/>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                  <path d="M16 16h5v5"/>
+                </svg>
+                <span id="txt-cam-facing">Cámara: Frontal</span>
+              </button>
+
               <button class="btn-ghost" onclick="toggleSilhouette()" style="font-size: 0.75rem;">[Silueta guía]</button>
             </div>
             <div class="cam-buttons">
@@ -955,7 +967,7 @@
 
           <div class="audio-prompt-box">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-            <span><strong>Gesto de inicio:</strong> Levanta la palma abierta de la mano no evaluada. <strong>Gesto de término:</strong> Baja ambos brazos y pega ambas manos a los laterales de tus caderas.</span>
+            <span><strong>Gesto de inicio:</strong> Levanta la palma abierta de la mano no evaluada por encima del hombro. <strong>Gesto de término:</strong> Baja ambos brazos pegados a tus caderas (o usa el botón rojo de detención).</span>
           </div>
         </div>
 
@@ -1011,13 +1023,19 @@
           <div class="step-list">
             <div class="step-row active" id="step-row-1"><span class="step-circle">1</span><span>Seleccionar persona y activar cámara</span></div>
             <div class="step-row" id="step-row-2"><span class="step-circle">2</span><span>Mostrar palma contraria o presionar iniciar</span></div>
-            <div class="step-row" id="step-row-3"><span class="step-circle">3</span><span>Bajar ambos brazos al cuerpo para detener</span></div>
+            <div class="step-row" id="step-row-3"><span class="step-circle">3</span><span>Bajar ambos brazos o presionar detener</span></div>
           </div>
 
           <button class="btn-outline" onclick="calibrateNeutral()" style="width: 100%;">Calibrar postura · 3 s</button>
-          <button id="btn-rec" class="btn-primary" onclick="handleTestButton()" disabled style="width: 100%; padding: 12px;">
-            <span>Iniciar intento</span>
-          </button>
+          
+          <div style="display: flex; gap: 8px; width: 100%;">
+            <button id="btn-rec" class="btn-primary" onclick="handleTestButton()" disabled style="flex: 1; padding: 12px;">
+              <span>Iniciar intento</span>
+            </button>
+            <button id="btn-abort-run" class="btn-outline" onclick="cancelActiveRun()" style="display: none; padding: 12px; color: var(--danger); border-color: var(--danger);" title="Cancelar sin guardar este intento">
+              <span>Descartar</span>
+            </button>
+          </div>
         </div>
 
       </div>
@@ -1322,7 +1340,7 @@
 
       <div class="detail-grid-2">
         <div class="card"><strong style="color: var(--primary);">01 · Fase Concéntrica vs. Excéntrica</strong><p style="font-size: 0.85rem; color: var(--text-muted);">El punto más alto de la curva marca la transición entre la elevación (concéntrico) y el descenso (excéntrico). En disquinesia escapular o pinzamiento subacromial, el descenso suele mostrar pérdida de control motor o aceleración brusca en el arco 60°–120°.</p></div>
-        <div class="card"><strong style="color: var(--primary);">02 · Inicio y Término Manos Libres</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Muestra la palma abierta de la mano opuesta para iniciar la cuenta regresiva de 3s. Baja ambos brazos pegados a las caderas para detener y guardar.</p></div>
+        <div class="card"><strong style="color: var(--primary);">02 · Inicio y Término Manos Libres</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Muestra la palma abierta de la mano opuesta por encima del hombro para iniciar la cuenta regresiva de 3s. Baja ambos brazos pegados a las caderas para detener y guardar, o presiona Cancelar si se activó por error.</p></div>
         <div class="card"><strong style="color: var(--primary);">03 · Selección de Intentos</strong><p style="font-size: 0.85rem; color: var(--text-muted);">En el historial puedes marcar o desmarcar cada intento o eliminarlo. Solo los intentos seleccionados se incluyen en el PDF y gráfico.</p></div>
         <div class="card"><strong style="color: var(--primary);">04 · Compensación de Tronco</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Una inclinación lateral superior a 5° respecto a la vertical indica estrategia compensatoria del tronco.</p></div>
       </div>
@@ -1459,12 +1477,14 @@
 
     let peopleDB = [];
     let validationDB = [];
-    let activePersonId = null; // null = Modo Ejemplo ilustrativo
+    let activePersonId = null;
     let tempPhotoBase64 = null;
     let lockedKpiState = null;
     let isHandSensorEnabled = true;
+    let cameraFacingMode = 'user'; // 'user' = frontal, 'environment' = trasera
+    let currentPlane = 'Frontal';
 
-    // DATOS DE DEMOSTRACIÓN PARA VISTA DE EJEMPLO (CON FASE CONCÉNTRICA Y EXCÉNTRICA)
+    // DATOS DE DEMOSTRACIÓN PARA VISTA DE EJEMPLO
     const DEMO_RIGHT_POINTS = [
       {x: 0.0, y: 12}, {x: 0.8, y: 38}, {x: 1.6, y: 74}, {x: 2.5, y: 112},
       {x: 3.4, y: 142}, {x: 4.3, y: 118}, {x: 5.2, y: 68}, {x: 6.2, y: 15}
@@ -1492,33 +1512,17 @@
 
     document.getElementById('strip-date').innerText = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 
-    // =========================================================
-    // ANÁLISIS DE FASE CONCÉNTRICA (SUBIDA) VS EXCÉNTRICA (BAJADA)
-    // =========================================================
     function analyzeConcentricEccentric(points) {
       if (!points || points.length < 2) {
-        return {
-          peakIndex: -1,
-          peakPoint: null,
-          concPainTime: 0,
-          eccPainTime: 0,
-          concMaxSpeed: 0,
-          eccMaxSpeed: 0
-        };
+        return { peakIndex: -1, peakPoint: null, concPainTime: 0, eccPainTime: 0, concMaxSpeed: 0, eccMaxSpeed: 0 };
       }
 
       let peakIndex = 0;
       for (let i = 1; i < points.length; i++) {
-        if (points[i].y > points[peakIndex].y) {
-          peakIndex = i;
-        }
+        if (points[i].y > points[peakIndex].y) peakIndex = i;
       }
 
-      let concPainTime = 0;
-      let eccPainTime = 0;
-      let concMaxSpeed = 0;
-      let eccMaxSpeed = 0;
-
+      let concPainTime = 0, eccPainTime = 0, concMaxSpeed = 0, eccMaxSpeed = 0;
       for (let i = 1; i < points.length; i++) {
         const dt = Math.max(0, points[i].x - points[i - 1].x);
         const da = Math.abs(points[i].y - points[i - 1].y);
@@ -1545,9 +1549,7 @@
       };
     }
 
-    // =========================================================
-    // VALIDACIÓN CON GONIÓMETRO (MARGEN DE ERROR)
-    // =========================================================
+    // VALIDACIÓN CON GONIÓMETRO
     function loadValidationDB() {
       try {
         const raw = localStorage.getItem(VALIDATION_STORAGE_KEY);
@@ -1582,15 +1584,7 @@
         return alert("Completa el identificador, el valor medido por KineArc y el valor de referencia del goniómetro.");
       }
 
-      validationDB.push({
-        id: 'v_' + Date.now(),
-        label,
-        metric,
-        systemVal,
-        refVal,
-        isSample: false
-      });
-
+      validationDB.push({ id: 'v_' + Date.now(), label, metric, systemVal, refVal, isSample: false });
       document.getElementById('val-input-label').value = '';
       document.getElementById('val-input-system').value = '';
       document.getElementById('val-input-ref').value = '';
@@ -1607,11 +1601,9 @@
       const totalEl = document.getElementById('val-total-tests');
       const meanErrEl = document.getElementById('val-mean-error');
       const passRateEl = document.getElementById('val-pass-rate');
-
       if (!tbody) return;
 
       totalEl.innerText = validationDB.length;
-
       if (validationDB.length === 0) {
         meanErrEl.innerHTML = '— <small>°</small>';
         passRateEl.innerHTML = '— <small>%</small>';
@@ -1621,14 +1613,12 @@
 
       let romErrors = [];
       let passCount = 0;
-
       tbody.innerHTML = validationDB.map((row, idx) => {
         const isRom = row.metric === 'rom';
         const unit = isRom ? '°' : ' s';
         const tolerance = isRom ? 5.0 : 0.5;
         const absErr = Math.abs(row.systemVal - row.refVal);
         const passes = absErr <= tolerance;
-
         if (isRom) romErrors.push(absErr);
         if (passes) passCount++;
 
@@ -1656,14 +1646,10 @@
       } else {
         meanErrEl.innerHTML = '— <small>°</small>';
       }
-
-      const passPct = Math.round((passCount / validationDB.length) * 100);
-      passRateEl.innerHTML = `${passPct} <small>%</small>`;
+      passRateEl.innerHTML = `${Math.round((passCount / validationDB.length) * 100)} <small>%</small>`;
     }
 
-    // =========================================================
     // NAVEGACIÓN Y MODO EJEMPLO VS EVALUACIÓN REAL
-    // =========================================================
     function goToEvaluation() {
       enterDemoMode();
       showView('evaluacion', document.getElementById('nav-evaluacion'));
@@ -1675,15 +1661,8 @@
     }
 
     function returnToExampleEvaluation() {
-      if (isTesting) finishTestExecution();
-      if (isCameraActive && camera) {
-        camera.stop();
-        isCameraActive = false;
-        document.getElementById('btn-cam').innerHTML = `<span>Activar cámara</span>`;
-        document.getElementById('cam-status-pill').classList.remove('live');
-        document.getElementById('cam-status-text').innerText = "SIN CÁMARA";
-        document.getElementById('btn-rec').disabled = true;
-      }
+      if (isCountingDown || isTesting) cancelActiveRun();
+      if (isCameraActive) stopCameraStream();
       enterDemoMode();
       document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1775,7 +1754,6 @@
       document.getElementById('kpi-side-label').innerText = 'Hombro derecho (Ejemplo)';
 
       updateChartDatasets(DEMO_RIGHT_POINTS, DEMO_LEFT_POINTS);
-
       renderAttemptsTable();
       updateComparativeTable();
       syncPatientData();
@@ -1787,7 +1765,7 @@
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
     function openNewEvaluationModal() {
-      if (isTesting) finishTestExecution();
+      if (isCountingDown || isTesting) cancelActiveRun();
       switchEvalModalTab(peopleDB.length > 0 ? 'existing' : 'new');
       renderSearchDropdown();
       openModal('modal-new-eval');
@@ -1837,8 +1815,7 @@
 
       const newPerson = {
         id: 'p_' + Date.now(),
-        firstName,
-        lastName,
+        firstName, lastName,
         age: age || '—',
         mass,
         sport: sport || 'General',
@@ -1870,8 +1847,7 @@
 
       const newPerson = {
         id: 'p_' + Date.now(),
-        firstName,
-        lastName,
+        firstName, lastName,
         age: age || '—',
         mass,
         sport: sport || 'General',
@@ -1974,8 +1950,7 @@
       document.getElementById('input-obs').value = p.obs || '';
 
       if (attemptsHistory.length > 0) {
-        const lastAttempt = attemptsHistory[attemptsHistory.length - 1];
-        lockKpisFromAttempt(lastAttempt);
+        lockKpisFromAttempt(attemptsHistory[attemptsHistory.length - 1]);
       } else {
         unlockKpis();
       }
@@ -2068,7 +2043,6 @@
       }
 
       updateChartDatasets(rightArmData.points, leftArmData.points);
-
       renderAttemptsTable();
       updateComparativeTable();
     }
@@ -2100,7 +2074,6 @@
       } else {
         unlockKpis();
       }
-
       recalculateFromSelectedAttempts();
     }
 
@@ -2109,7 +2082,6 @@
       const selectEl = document.getElementById('report-person-select');
       const avatarEl = document.getElementById('report-person-avatar');
       const hintEl = document.getElementById('report-selector-hint');
-
       if (!selectEl) return;
 
       const optionsHtml = ['<option value="">-- Seleccionar persona --</option>']
@@ -2211,15 +2183,10 @@
     function deletePerson(personId) {
       if (!confirm("¿Eliminar esta persona y todas sus evaluaciones?")) return;
       peopleDB = peopleDB.filter(p => p.id !== personId);
-      if (activePersonId === personId) {
-        activePersonId = null;
-      }
+      if (activePersonId === personId) activePersonId = null;
       savePeopleDB();
-      if (activePersonId) {
-        selectActivePerson(activePersonId);
-      } else {
-        enterDemoMode();
-      }
+      if (activePersonId) selectActivePerson(activePersonId);
+      else enterDemoMode();
     }
 
     function openSidebar() { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebar-overlay').classList.add('active'); }
@@ -2255,10 +2222,18 @@
       document.getElementById('rep-obs-display').innerText = obs || 'Sin observaciones.';
     }
 
+    function updateCamFooterText() {
+      const camLabel = sourceMode === 'file'
+        ? 'Video local'
+        : (cameraFacingMode === 'environment' ? 'Cámara trasera' : 'Cámara frontal');
+      document.getElementById('cam-plane-foot').innerText = `PLANO ${currentPlane.toUpperCase()} · ${camLabel}`;
+    }
+
     function setPlane(plane) {
+      currentPlane = plane;
       document.getElementById('btn-plane-front').className = plane === 'Frontal' ? 'pill-btn active' : 'pill-btn';
       document.getElementById('btn-plane-scap').className = plane === 'Escapular' ? 'pill-btn active' : 'pill-btn';
-      document.getElementById('cam-plane-foot').innerText = `PLANO ${plane.toUpperCase()} · Video local`;
+      updateCamFooterText();
     }
 
     function toggleFileBox() {
@@ -2370,15 +2345,14 @@
       doc.save(`Reporte_KineArc_${p.lastName}_${p.firstName}.pdf`);
     }
 
-    // =========================================================
-    // PROCESAMIENTO DE POSE Y MANOS + PLUGIN VISUAL CONCÉNTRICO/EXCÉNTRICO
-    // =========================================================
+    // PROCESAMIENTO DE POSE Y MANOS
     const videoElement = document.getElementById('webcam');
     const canvasElement = document.getElementById('output_canvas');
     const canvasCtx = canvasElement.getContext('2d');
     
-    let camera = null;
     let isCameraActive = false;
+    let cameraAnimationFrameId = null;
+    let currentMediaStream = null;
     let sourceMode = 'webcam';
     let selectedSide = 'right';
     let showSilhouette = true;
@@ -2412,14 +2386,12 @@
         const { ctx, chartArea: { left, top, width, bottom }, scales: { x, y } } = chart;
         if (!y || !x) return;
 
-        // 1. Franja horizontal de Arco Doloroso (60° - 120°)
         const yTop = y.getPixelForValue(120);
         const yBottom = y.getPixelForValue(60);
         ctx.save();
         ctx.fillStyle = 'rgba(209, 187, 212, 0.28)';
         ctx.fillRect(left, yTop, width, yBottom - yTop);
 
-        // 2. Línea vertical divisoria en el pico máximo (Concéntrico vs Excéntrico)
         const rPts = chart.data.datasets[0].data || [];
         const lPts = chart.data.datasets[1].data || [];
         const activePts = rPts.length > 0 ? rPts : lPts;
@@ -2442,12 +2414,8 @@
             ctx.setLineDash([]);
             ctx.font = 'bold 10px sans-serif';
             ctx.fillStyle = '#005d72';
-            if (peakX - left > 65) {
-              ctx.fillText('← SUBIDA (Conc.)', peakX - 88, top + 14);
-            }
-            if ((left + width) - peakX > 65) {
-              ctx.fillText('BAJADA (Exc.) →', peakX + 6, top + 14);
-            }
+            if (peakX - left > 65) ctx.fillText('← SUBIDA (Conc.)', peakX - 88, top + 14);
+            if ((left + width) - peakX > 65) ctx.fillText('BAJADA (Exc.) →', peakX + 6, top + 14);
           }
         }
         ctx.restore();
@@ -2458,71 +2426,19 @@
       type: 'line',
       data: {
         datasets: [
-          {
-            label: 'Hombro Derecho (°)',
-            data: [],
-            borderColor: RIGHT_ARM_COLOR,
-            backgroundColor: RIGHT_ARM_COLOR,
-            borderWidth: 2.5,
-            fill: false,
-            tension: 0.15,
-            pointRadius: 0
-          },
-          {
-            label: 'Hombro Izquierdo (°)',
-            data: [],
-            borderColor: LEFT_ARM_COLOR,
-            backgroundColor: LEFT_ARM_COLOR,
-            borderWidth: 2.5,
-            borderDash: [5, 4],
-            fill: false,
-            tension: 0.15,
-            pointRadius: 0
-          },
-          {
-            label: 'Pico Der. (Cambio fase)',
-            data: [],
-            borderColor: '#ffffff',
-            backgroundColor: '#007791',
-            borderWidth: 2,
-            pointRadius: 6,
-            pointHoverRadius: 7,
-            showLine: false
-          },
-          {
-            label: 'Pico Izq. (Cambio fase)',
-            data: [],
-            borderColor: '#ffffff',
-            backgroundColor: '#007791',
-            borderWidth: 2,
-            pointRadius: 6,
-            pointHoverRadius: 7,
-            showLine: false
-          }
+          { label: 'Hombro Derecho (°)', data: [], borderColor: RIGHT_ARM_COLOR, backgroundColor: RIGHT_ARM_COLOR, borderWidth: 2.5, fill: false, tension: 0.15, pointRadius: 0 },
+          { label: 'Hombro Izquierdo (°)', data: [], borderColor: LEFT_ARM_COLOR, backgroundColor: LEFT_ARM_COLOR, borderWidth: 2.5, borderDash: [5, 4], fill: false, tension: 0.15, pointRadius: 0 },
+          { label: 'Pico Der. (Cambio fase)', data: [], borderColor: '#ffffff', backgroundColor: '#007791', borderWidth: 2, pointRadius: 6, pointHoverRadius: 7, showLine: false },
+          { label: 'Pico Izq. (Cambio fase)', data: [], borderColor: '#ffffff', backgroundColor: '#007791', borderWidth: 2, pointRadius: 6, pointHoverRadius: 7, showLine: false }
         ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            labels: {
-              filter: (item) => item.datasetIndex < 2
-            }
-          }
-        },
+        plugins: { legend: { labels: { filter: (item) => item.datasetIndex < 2 } } },
         scales: {
-          x: {
-            type: 'linear',
-            min: 0,
-            title: { display: true, text: 'Tiempo (segundos)', font: { weight: 'bold', size: 11 } },
-            ticks: { callback: (val) => val.toFixed(1) + 's' }
-          },
-          y: {
-            min: 0,
-            max: 180,
-            title: { display: true, text: 'Abducción (°)', font: { weight: 'bold', size: 11 } }
-          }
+          x: { type: 'linear', min: 0, title: { display: true, text: 'Tiempo (segundos)', font: { weight: 'bold', size: 11 } }, ticks: { callback: (val) => val.toFixed(1) + 's' } },
+          y: { min: 0, max: 180, title: { display: true, text: 'Abducción (°)', font: { weight: 'bold', size: 11 } } }
         },
         animation: false
       },
@@ -2542,9 +2458,9 @@
     function speakFullInstructions() {
       speak(
         "Protocolo de evaluación en KineArc. " +
-        "Si el sensor de mano está activado, muestra la palma abierta de la mano contraria al hombro evaluado para iniciar la cuenta regresiva de tres segundos. " +
+        "Si el sensor de mano está activado, muestra la palma abierta de la mano contraria por encima del hombro para iniciar la cuenta regresiva de tres segundos. " +
         "Realiza la elevación lateral lenta y controla el descenso sin inclinar el tronco más de cinco grados. " +
-        "Para detener y guardar la evaluación, desciende ambos brazos y pega ambas manos a los laterales de tus caderas."
+        "Para detener y guardar la evaluación, desciende ambos brazos pegados a las caderas o presiona el botón detener."
       );
     }
 
@@ -2564,15 +2480,10 @@
     function isOpenPalm(handLm) {
       if (!handLm || handLm.length < 21) return false;
       const wrist = handLm[0];
-      const fingerPairs = [
-        [8, 6],
-        [12, 10],
-        [16, 14],
-        [20, 18]
-      ];
+      const fingerPairs = [[8, 6], [12, 10], [16, 14], [20, 18]];
       let extendedCount = 0;
       for (const [tipIdx, pipIdx] of fingerPairs) {
-        if (dist2D(handLm[tipIdx], wrist) > dist2D(handLm[pipIdx], wrist) * 1.12) {
+        if (dist2D(handLm[tipIdx], wrist) > dist2D(handLm[pipIdx], wrist) * 1.15) {
           extendedCount++;
         }
       }
@@ -2580,25 +2491,30 @@
     }
 
     const hands = new Hands({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}` });
-    hands.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: 0.6, minTrackingConfidence: 0.5 });
+    hands.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: 0.65, minTrackingConfidence: 0.55 });
     hands.onResults((res) => { latestHandResults = res; });
 
     const pose = new Pose({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}` });
     pose.setOptions({ modelComplexity: 1, smoothLandmarks: true, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
     pose.onResults(onResults);
 
+    function shouldMirrorCanvas() {
+      return sourceMode === 'webcam' && cameraFacingMode === 'user';
+    }
+
     function onResults(results) {
       const now = performance.now();
       frameTimestamps.push(now);
       while (frameTimestamps.length > 0 && frameTimestamps[0] <= now - 1000) frameTimestamps.shift();
-      if (!lockedKpiState) {
+      if (!lockedKpiState && !isTesting && !isCountingDown) {
         document.getElementById('txt-fps').innerText = `${frameTimestamps.length} FPS en vivo`;
       }
 
+      const mirror = shouldMirrorCanvas();
       canvasCtx.save();
       canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
       
-      if (sourceMode === 'webcam') {
+      if (mirror) {
         canvasCtx.translate(canvasElement.width, 0);
         canvasCtx.scale(-1, 1);
       }
@@ -2610,21 +2526,17 @@
         const lm = results.poseLandmarks;
         const isLeft = selectedSide === 'left';
         
-        const leftShoulder = lm[11];
-        const rightShoulder = lm[12];
-        const leftElbow = lm[13];
-        const rightElbow = lm[14];
-        const leftWrist = lm[15];
-        const rightWrist = lm[16];
-        const leftHip = lm[23];
-        const rightHip = lm[24];
+        const leftShoulder = lm[11], rightShoulder = lm[12];
+        const leftElbow = lm[13], rightElbow = lm[14];
+        const leftWrist = lm[15], rightWrist = lm[16];
+        const leftHip = lm[23], rightHip = lm[24];
 
         const hip = isLeft ? leftHip : rightHip;
         const shoulder = isLeft ? leftShoulder : rightShoulder;
         const elbow = isLeft ? leftElbow : rightElbow;
 
         const nonEvalWrist = isLeft ? rightWrist : leftWrist;
-        const nonEvalElbow = isLeft ? rightElbow : leftElbow;
+        const nonEvalShoulder = isLeft ? rightShoulder : leftShoulder;
 
         if (hip && shoulder && elbow && leftShoulder && rightShoulder && leftHip && rightHip) {
           currentAngle = calculateAngle(hip, shoulder, elbow);
@@ -2650,12 +2562,13 @@
 
           if (!isTesting && !isCountingDown && getActivePerson()) {
             let nonEvalPalmDetected = false;
-            if (isHandSensorEnabled && latestHandResults && latestHandResults.multiHandLandmarks && nonEvalWrist && nonEvalElbow) {
+            if (isHandSensorEnabled && latestHandResults && latestHandResults.multiHandLandmarks && nonEvalWrist && nonEvalShoulder) {
               for (const handLm of latestHandResults.multiHandLandmarks) {
                 const handWrist = handLm[0];
                 const isNearNonEvalWrist = dist2D(handWrist, nonEvalWrist) < 0.14;
-                const isHandRaised = nonEvalWrist.y < nonEvalElbow.y + 0.04;
-                if (isNearNonEvalWrist && isHandRaised && isOpenPalm(handLm)) {
+                // Exige que la palma esté levantada por encima del nivel del hombro para evitar falsos positivos
+                const isHandAboveShoulder = nonEvalWrist.y < nonEvalShoulder.y - 0.03;
+                if (isNearNonEvalWrist && isHandAboveShoulder && isOpenPalm(handLm)) {
                   nonEvalPalmDetected = true;
                   drawHandSkeleton(handLm, '#007791');
                 }
@@ -2664,9 +2577,9 @@
 
             if (nonEvalPalmDetected) {
               palmHoldFrames++;
-              document.getElementById('cam-signal-pill').innerText = "PALMA DETECTADA · INICIANDO...";
+              document.getElementById('cam-signal-pill').innerText = `PALMA DETECTADA (${Math.min(100, Math.round((palmHoldFrames/14)*100))}%)`;
               document.getElementById('cam-signal-pill').classList.add('gesture-ready');
-              if (palmHoldFrames >= 8) {
+              if (palmHoldFrames >= 14) {
                 palmHoldFrames = 0;
                 startGuidedTest();
               }
@@ -2726,7 +2639,7 @@
             document.getElementById('kpi-speed').innerHTML = `${instSpeed} <small>°/s</small>`;
           }
 
-          drawMidlineAndTrunk(midHip, midShoulder, trunkDeviation, trunkCompensation);
+          drawMidlineAndTrunk(midHip, midShoulder, trunkDeviation, trunkCompensation, mirror);
 
           const armColor = isLeft ? LEFT_ARM_COLOR : RIGHT_ARM_COLOR;
           drawSegment(shoulder, elbow, armColor);
@@ -2742,11 +2655,8 @@
 
     function drawHandSkeleton(handLm, color) {
       const connections = [
-        [0,1],[1,2],[2,3],[3,4],
-        [0,5],[5,6],[6,7],[7,8],
-        [5,9],[9,10],[10,11],[11,12],
-        [9,13],[13,14],[14,15],[15,16],
-        [13,17],[17,18],[18,19],[19,20],[0,17]
+        [0,1],[1,2],[2,3],[3,4], [0,5],[5,6],[6,7],[7,8], [5,9],[9,10],[10,11],[11,12],
+        [9,13],[13,14],[14,15],[15,16], [13,17],[17,18],[18,19],[19,20],[0,17]
       ];
       canvasCtx.save();
       canvasCtx.strokeStyle = color;
@@ -2757,13 +2667,11 @@
         canvasCtx.lineTo(handLm[b].x * canvasElement.width, handLm[b].y * canvasElement.height);
         canvasCtx.stroke();
       }
-      for (const pt of handLm) {
-        drawPoint(pt, '#ffffff');
-      }
+      for (const pt of handLm) drawPoint(pt, '#ffffff');
       canvasCtx.restore();
     }
 
-    function drawMidlineAndTrunk(midHip, midShoulder, deg, isCompensated) {
+    function drawMidlineAndTrunk(midHip, midShoulder, deg, isCompensated, isMirrored) {
       const hx = midHip.x * canvasElement.width;
       const hy = midHip.y * canvasElement.height;
       const sx = midShoulder.x * canvasElement.width;
@@ -2790,7 +2698,7 @@
       drawPoint(midShoulder, isCompensated ? '#d9534f' : '#5cb85c');
 
       canvasCtx.save();
-      if (sourceMode === 'webcam') {
+      if (isMirrored) {
         canvasCtx.translate(sx, sy - 14);
         canvasCtx.scale(-1, 1);
         canvasCtx.fillStyle = isCompensated ? '#ff6b6b' : '#a7f3d0';
@@ -2844,13 +2752,15 @@
     function handleFileUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
+      if (isCameraActive) stopCameraStream();
       sourceMode = 'file';
+      updateCamFooterText();
       videoElement.src = URL.createObjectURL(file);
       videoElement.play();
       document.getElementById('btn-rec').disabled = false;
       document.getElementById('cam-status-text').innerText = "VIDEO LOCAL";
       async function processFrame() {
-        if (!videoElement.paused && !videoElement.ended) {
+        if (!videoElement.paused && !videoElement.ended && sourceMode === 'file') {
           if (isHandSensorEnabled) await hands.send({ image: videoElement });
           await pose.send({ image: videoElement });
           requestAnimationFrame(processFrame);
@@ -2861,33 +2771,74 @@
 
     function toggleSilhouette() { showSilhouette = !showSilhouette; }
 
-    function toggleCamera() {
-      const btn = document.getElementById('btn-cam');
-      const pill = document.getElementById('cam-status-pill');
-      if (!isCameraActive) {
-        sourceMode = 'webcam';
-        camera = new Camera(videoElement, {
-          onFrame: async () => {
-            if (isHandSensorEnabled) await hands.send({ image: videoElement });
-            await pose.send({ image: videoElement });
+    async function startCameraStream() {
+      stopCameraStream();
+      sourceMode = 'webcam';
+      updateCamFooterText();
+
+      try {
+        const constraints = {
+          video: {
+            facingMode: { ideal: cameraFacingMode },
+            width: { ideal: 640 },
+            height: { ideal: 480 }
           },
-          width: 640,
-          height: 480
-        });
-        camera.start();
+          audio: false
+        };
+        currentMediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+        videoElement.srcObject = currentMediaStream;
+        await videoElement.play();
+
         isCameraActive = true;
-        btn.innerHTML = `<span>Pausar cámara</span>`;
-        pill.classList.add('live');
+        document.getElementById('btn-cam').innerHTML = `<span>Pausar cámara</span>`;
+        document.getElementById('cam-status-pill').classList.add('live');
         document.getElementById('cam-status-text').innerText = "CÁMARA ACTIVA";
         document.getElementById('btn-rec').disabled = false;
         document.getElementById('step-row-1').classList.add('active');
-      } else {
-        camera.stop();
-        isCameraActive = false;
-        btn.innerHTML = `<span>Activar cámara</span>`;
-        pill.classList.remove('live');
-        document.getElementById('cam-status-text').innerText = "SIN CÁMARA";
-        document.getElementById('btn-rec').disabled = true;
+
+        const loop = async () => {
+          if (!isCameraActive || sourceMode !== 'webcam') return;
+          if (videoElement.readyState >= 2) {
+            if (isHandSensorEnabled) await hands.send({ image: videoElement });
+            await pose.send({ image: videoElement });
+          }
+          cameraAnimationFrameId = requestAnimationFrame(loop);
+        };
+        cameraAnimationFrameId = requestAnimationFrame(loop);
+      } catch (err) {
+        alert("No se pudo acceder a la cámara solicitada. Verifica los permisos del navegador.");
+        stopCameraStream();
+      }
+    }
+
+    function stopCameraStream() {
+      isCameraActive = false;
+      if (cameraAnimationFrameId) {
+        cancelAnimationFrame(cameraAnimationFrameId);
+        cameraAnimationFrameId = null;
+      }
+      if (currentMediaStream) {
+        currentMediaStream.getTracks().forEach(t => t.stop());
+        currentMediaStream = null;
+      }
+      videoElement.srcObject = null;
+      document.getElementById('btn-cam').innerHTML = `<span>Activar cámara</span>`;
+      document.getElementById('cam-status-pill').classList.remove('live');
+      document.getElementById('cam-status-text').innerText = "SIN CÁMARA";
+      document.getElementById('btn-rec').disabled = true;
+    }
+
+    function toggleCamera() {
+      if (!isCameraActive) startCameraStream();
+      else stopCameraStream();
+    }
+
+    async function flipCamera() {
+      cameraFacingMode = cameraFacingMode === 'user' ? 'environment' : 'user';
+      document.getElementById('txt-cam-facing').innerText = cameraFacingMode === 'user' ? 'Cámara: Frontal' : 'Cámara: Trasera';
+      updateCamFooterText();
+      if (isCameraActive) {
+        await startCameraStream();
       }
     }
 
@@ -2935,8 +2886,42 @@
         openNewEvaluationModal();
         return;
       }
-      if (isTesting) finishTestExecution();
-      else if (!isCountingDown) startGuidedTest();
+      if (isCountingDown) {
+        cancelActiveRun();
+      } else if (isTesting) {
+        finishTestExecution();
+      } else {
+        startGuidedTest();
+      }
+    }
+
+    function cancelActiveRun() {
+      isCountingDown = false;
+      isTesting = false;
+      neutralHoldFrames = 0;
+      palmHoldFrames = 0;
+      if (countdownInterval) clearInterval(countdownInterval);
+      if (testTimeout) clearTimeout(testTimeout);
+
+      document.getElementById('overlay-count').style.display = 'none';
+      document.getElementById('btn-abort-run').style.display = 'none';
+
+      const signalPill = document.getElementById('cam-signal-pill');
+      signalPill.innerText = "CANCELADO · LISTO";
+      signalPill.classList.remove('recording', 'gesture-ready');
+
+      const btnRec = document.getElementById('btn-rec');
+      btnRec.className = "btn-primary";
+      btnRec.innerHTML = `<span>Iniciar intento</span>`;
+
+      stopSpeech();
+      recalculateFromSelectedAttempts();
+      if (attemptsHistory.length > 0) {
+        const selected = attemptsHistory.filter(a => a.selected);
+        lockKpisFromAttempt(selected.length > 0 ? selected[selected.length - 1] : attemptsHistory[attemptsHistory.length - 1]);
+      } else {
+        unlockKpis();
+      }
     }
 
     function startGuidedTest() {
@@ -2945,6 +2930,11 @@
       prepareNewRunMetrics();
       document.getElementById('step-row-2').classList.add('active');
       document.getElementById('step-row-3').classList.add('active');
+
+      const btnRec = document.getElementById('btn-rec');
+      btnRec.className = "btn-danger";
+      btnRec.innerHTML = `<span>Cancelar cuenta regresiva</span>`;
+
       const countEl = document.getElementById('overlay-count');
       countEl.style.display = 'block';
       let count = 3; countEl.innerText = count;
@@ -2952,6 +2942,10 @@
       
       if (countdownInterval) clearInterval(countdownInterval);
       countdownInterval = setInterval(() => {
+        if (!isCountingDown) {
+          clearInterval(countdownInterval);
+          return;
+        }
         count--;
         if (count > 0) {
           countEl.innerText = count;
@@ -2975,7 +2969,8 @@
 
       const btnRec = document.getElementById('btn-rec');
       btnRec.className = "btn-danger";
-      btnRec.innerHTML = `<span>Finalizar (o bajar ambos brazos)</span>`;
+      btnRec.innerHTML = `<span>Detener y guardar</span>`;
+      document.getElementById('btn-abort-run').style.display = 'inline-flex';
 
       const duration = parseInt(document.getElementById('select-duration').value) || 15000;
       if (testTimeout) clearTimeout(testTimeout);
@@ -2997,6 +2992,7 @@
       const btnRec = document.getElementById('btn-rec');
       btnRec.className = "btn-primary";
       btnRec.innerHTML = `<span>Iniciar intento</span>`;
+      document.getElementById('btn-abort-run').style.display = 'none';
 
       speak("Evaluación detenida y guardada.");
       recordAttempt();
