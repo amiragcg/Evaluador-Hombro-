@@ -367,8 +367,8 @@
     .kpi-box-top-left { display: flex; align-items: center; gap: 6px; }
     .kpi-lock-pill { font-size: 0.65rem; font-weight: 700; background: var(--primary-light); color: var(--primary-dark); padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
     .kpi-lock-pill.demo-pill { background: var(--teal-demo-light); color: var(--teal-demo-dark); }
-    .kpi-box-val { font-size: 1.7rem; font-weight: 800; color: var(--text); }
-    .kpi-box-val small { font-size: 0.95rem; font-weight: 600; color: var(--text-muted); margin-left: 2px; }
+    .kpi-box-val { font-size: 1.65rem; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .kpi-box-val small { font-size: 0.9rem; font-weight: 600; color: var(--text-muted); margin-left: 2px; }
     .kpi-box-foot { font-size: 0.74rem; color: var(--text-muted); line-height: 1.35; }
 
     /* GRID PRINCIPAL SIN DESBORDAMIENTO */
@@ -385,10 +385,16 @@
     .card-h3 { font-size: 1.05rem; font-weight: 700; color: var(--text); }
     .card-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
 
-    /* PESTAÑAS PLANO */
-    .pill-switch { display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 3px; }
-    .pill-btn { padding: 5px 12px; border: none; background: transparent; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); cursor: pointer; }
-    .pill-btn.active { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    /* ETIQUETA FIJA DE PLANO FRONTAL */
+    .plane-fixed-pill {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid var(--bg-accent);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
 
     /* VISOR DE VIDEO SIN FRANJAS NEGRAS */
     .camera-stage {
@@ -420,7 +426,6 @@
     .cam-guide-box strong { display: block; margin-bottom: 2px; font-size: 0.76rem; color: #7dd3fc; }
     .cam-guide-box span { color: #cbd5e1; font-size: 0.68rem; line-height: 1.35; display: block; }
 
-    /* OCULTAR CARTEL FLOTANTE EN TELÉFONO PARA NO TAPAR AL PACIENTE */
     @media (max-width: 768px) {
       .cam-guide-box { display: none !important; }
       .cam-foot-left { font-size: 0.62rem; bottom: 8px; left: 8px; background: rgba(20,34,36,0.65); padding: 2px 7px; border-radius: 6px; }
@@ -672,7 +677,6 @@
     .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
   </style>
 
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -789,7 +793,7 @@
     <div class="mobile-topbar">
       <button class="btn-toggle-sidebar" onclick="openSidebar()">Menú</button>
       <strong style="color: var(--primary-dark);">KineArc</strong>
-      <span style="font-size: 0.75rem; color: var(--text-muted);">Clínica</span>
+      <span style="font-size: 0.75rem; color: var(--text-muted);">Plano Frontal</span>
     </div>
 
     <!-- ==========================================
@@ -799,11 +803,11 @@
       <div class="hero-card">
         <div>
           <div class="hero-pill">
-            <span>●</span> PLATAFORMA DE ANÁLISIS BIOMECÁNICO SIN MARCADORES
+            <span>●</span> PLATAFORMA DE ANÁLISIS BIOMECÁNICO EN PLANO FRONTAL
           </div>
           <h1 class="hero-title">Somos <span>KineArc</span>.</h1>
           <p class="hero-desc">
-            Una aplicación web diseñada para evaluar objetivamente la cinemática de <strong>abducción de hombro</strong> en tiempo real mediante visión computacional. Permite medir el rango de movimiento (ROM), diferenciar la <strong>fase concéntrica (subida) vs. excéntrica (bajada)</strong> en el arco doloroso (60°–120°), detectar compensaciones del tronco y comparar ambos brazos.
+            Una aplicación web diseñada para evaluar objetivamente la cinemática de <strong>abducción de hombro en plano frontal</strong> en tiempo real mediante visión computacional. Permite medir el rango de movimiento (ROM), diferenciar la <strong>fase concéntrica (subida) vs. excéntrica (bajada)</strong> en el arco doloroso (60°–120°), y detectar compensaciones de tronco, elevación clavicular temprana (&lt; 60°) y basculación de crestas ilíacas.
           </p>
           <div class="hero-team-note">
             <strong>Proyecto académico y clínico:</strong> Desarrollada por <strong>estudiantes de Kinesiología de segundo año de la Universidad de Chile</strong>, integrando fundamentos de biomecánica articular y visión computacional para acercar herramientas cuantitativas de evaluación funcional a la práctica clínica.
@@ -841,15 +845,12 @@
           <div class="hero-stat-item">
             <div class="hero-stat-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/>
-                <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/>
-                <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/>
-                <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+                <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><line x1="12" y1="4" x2="12" y2="20"/>
               </svg>
             </div>
             <div>
-              <strong style="font-size: 0.9rem; display: block;">Control Manos Libres Opcional</strong>
-              <span style="font-size: 0.76rem; color: var(--text-muted);">Inicia con la palma contraria y detiene al bajar ambos brazos al cuerpo.</span>
+              <strong style="font-size: 0.9rem; display: block;">Clavícula (&lt; 60°), Tronco y Crestas Ilíacas</strong>
+              <span style="font-size: 0.76rem; color: var(--text-muted);">Detecta elevación clavicular precoz antes de los 60° de abducción e inclinación de tronco o pelvis (&gt; 5°).</span>
             </div>
           </div>
 
@@ -878,10 +879,10 @@
         </div>
 
         <div class="feature-card">
-          <span class="feature-step">Paso 02 · Captura</span>
+          <span class="feature-step">Paso 02 · Captura Frontal</span>
           <strong style="font-size: 1rem;">Cámara web o video recortado</strong>
           <p style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.5;">
-            Analiza en vivo desde la cámara o sube un video, recorta el fragmento exacto (IN / OUT) y procesa solo esa repetición.
+            Analiza en vivo desde la cámara en plano frontal o sube un video, recorta el fragmento exacto (IN / OUT) y procesa solo esa repetición.
           </p>
         </div>
 
@@ -900,7 +901,6 @@
          ========================================== -->
     <div id="view-evaluacion" class="view-content">
 
-      <!-- BARRA SUPERIOR CON FLECHA ATRÁS -->
       <div class="back-bar" id="eval-back-bar">
         <button type="button" class="btn-back-example" onclick="returnToExampleEvaluation()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -909,29 +909,27 @@
           </svg>
           <span>Volver a vista principal de ejemplo</span>
         </button>
-        <span style="font-size: 0.76rem; color: var(--text-muted);">Sesión individual activa</span>
+        <span style="font-size: 0.76rem; color: var(--text-muted);">Sesión individual activa · Plano Frontal</span>
       </div>
       
       <div class="page-header">
         <div>
-          <div class="page-kicker">EVALUACIÓN CINEMÁTICA DEL HOMBRO</div>
+          <div class="page-kicker">EVALUACIÓN CINEMÁTICA EN PLANO FRONTAL</div>
           <h1 class="page-title">Abducción de hombro<span>.</span></h1>
-          <p class="page-subtitle">Mide el arco doloroso (60°–120°), separa subida concéntrica vs. bajada excéntrica y analiza la desviación del tronco.</p>
+          <p class="page-subtitle">Mide el arco doloroso (60°–120°), separa subida concéntrica vs. bajada excéntrica y evalúa clavículas (&lt; 60°), crestas ilíacas y tronco.</p>
         </div>
         <div class="page-actions">
           <button class="btn-primary" style="padding: 11px 18px; font-size: 0.86rem;" onclick="openNewEvaluationModal()">+ Nueva evaluación</button>
         </div>
       </div>
 
-      <!-- AVISO DE MODO EJEMPLO -->
       <div class="demo-mode-banner" id="demo-mode-banner">
         <div>
           <span class="demo-badge">Vista de ejemplo</span>
-          <strong>Estás visualizando datos ilustrativos de demostración.</strong> Estos valores muestran cómo se verán los KPI, la división entre fase concéntrica (subida) y excéntrica (bajada) en el gráfico y la tabla bilateral. Haz clic en <strong>"+ Nueva evaluación"</strong> para evaluar a una persona real.
+          <strong>Estás visualizando datos ilustrativos de demostración.</strong> Estos valores muestran cómo se verán los KPI, la transición entre fase concéntrica (subida) y excéntrica (bajada) en el gráfico y la detección de compensaciones. Haz clic en <strong>"+ Nueva evaluación"</strong> para evaluar a una persona real.
         </div>
       </div>
 
-      <!-- TARJETA DE PERSONA SELECCIONADA / EJEMPLO -->
       <div class="active-person-banner is-demo-card" id="active-person-banner">
         <div class="person-banner-left">
           <div class="avatar-circle is-demo-avatar" id="active-person-avatar">
@@ -953,7 +951,7 @@
       <div class="status-strip">
         <div class="status-indicator">
           <span class="dot-live"></span>
-          <span id="strip-patient-info">Evaluación clínica · Vista de ejemplo</span>
+          <span id="strip-patient-info">Evaluación clínica · Plano Frontal · Vista de ejemplo</span>
         </div>
         <span id="strip-date"></span>
       </div>
@@ -987,11 +985,11 @@
           <div class="kpi-box-top">
             <div class="kpi-box-top-left">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
-              <span>Desviación línea media</span>
+              <span>Compensación (Tronco / Clavícula)</span>
             </div>
           </div>
-          <div class="kpi-box-val" id="kpi-trunk-angle">3 <small>°</small></div>
-          <div class="kpi-box-foot" id="kpi-comp-status">Tronco alineado (≤ 5°)</div>
+          <div class="kpi-box-val" id="kpi-trunk-angle" style="font-size: 1.25rem;">Tr: 3° · Cl: 2°</div>
+          <div class="kpi-box-foot" id="kpi-comp-status">Clavícula &lt;60°: 2° (Normal) · Crestas: 1°</div>
         </div>
 
         <div class="kpi-box" id="card-kpi-speed">
@@ -1013,16 +1011,13 @@
           <div class="card-header-flex">
             <div>
               <div class="card-h3">Captura de movimiento</div>
-              <div class="card-sub">Tronco y extremidad superior · Umbral compensación: &gt; 5°</div>
+              <div class="card-sub">Plano Frontal · Clavícula (&lt;60°), Crestas ilíacas y Tronco (&gt; 5°)</div>
             </div>
-            <div class="pill-switch">
-              <button class="pill-btn active" id="btn-plane-front" onclick="setPlane('Frontal')">Frontal</button>
-              <button class="pill-btn" id="btn-plane-scap" onclick="setPlane('Escapular')">Escapular</button>
-            </div>
+            <span class="plane-fixed-pill">Plano Frontal</span>
           </div>
 
           <div class="camera-stage">
-            <video id="webcam" playsinline muted></video>
+            <video id="webcam" playsinline webkit-playsinline muted></video>
             <canvas id="output_canvas" width="640" height="480"></canvas>
             
             <div class="cam-badge-tl" id="cam-status-pill">
@@ -1110,7 +1105,7 @@
 
           <div class="audio-prompt-box">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-            <span><strong>Recorte de video:</strong> Sube un video, ubica el inicio y presiona <strong>✂ Inicio [IN]</strong>, avanza al final del gesto y presiona <strong>✂ Fin [OUT]</strong>. Luego pulsa <strong>Iniciar intento</strong> para analizar solo ese fragmento.</span>
+            <span><strong>Regla de clavícula (&lt; 60°):</strong> Si la línea de clavículas se inclina &gt; 5° antes de los 60° de abducción, se marca como compensación escapular temprana junto al tronco.</span>
           </div>
         </div>
 
@@ -1118,7 +1113,7 @@
           <div class="card-header-flex">
             <div>
               <div class="card-h3">Preparar evaluación</div>
-              <div class="card-sub">Protocolo bilateral por intento</div>
+              <div class="card-sub">Protocolo bilateral en plano frontal</div>
             </div>
             <span id="protocol-counter" style="background: var(--primary-light); color: var(--primary-dark); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700;">01 / 03</span>
           </div>
@@ -1234,7 +1229,7 @@
                     <th>ROM Máx</th>
                     <th>Arco (Sub / Baj)</th>
                     <th>Vel. Bajada</th>
-                    <th>Tronco</th>
+                    <th>Tronco / Clavícula (&lt;60°)</th>
                     <th style="width: 36px;"></th>
                   </tr>
                 </thead>
@@ -1364,7 +1359,7 @@
         <div>
           <div class="page-kicker">DOCUMENTACIÓN CLÍNICA</div>
           <h1 class="page-title">Reporte clínico<span>.</span></h1>
-          <p class="page-subtitle">Selecciona a la persona evaluada para revisar su tabla comparativa bilateral y descargar su informe en PDF.</p>
+          <p class="page-subtitle">Selecciona a la persona evaluada para revisar su tabla comparativa bilateral en plano frontal y descargar su informe en PDF.</p>
         </div>
       </div>
 
@@ -1389,7 +1384,7 @@
       <div class="eval-main-grid">
         <div class="card">
           <div class="card-header-flex">
-            <span style="font-size: 0.75rem; font-weight: 700; color: var(--primary);">REPORTE DE EVALUACIÓN</span>
+            <span style="font-size: 0.75rem; font-weight: 700; color: var(--primary);">REPORTE DE EVALUACIÓN · PLANO FRONTAL</span>
             <span style="background: var(--primary-light); color: var(--primary-dark); padding: 4px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;">COMPARATIVA BILATERAL</span>
           </div>
           <h2 style="font-size: 1.4rem; font-weight: 800;">Abducción de Hombro</h2>
@@ -1409,7 +1404,7 @@
                   <th>Parámetro Cinemático</th>
                   <th>Hombro Derecho</th>
                   <th>Hombro Izquierdo</th>
-                  <th>Asimetría / Dif.</th>
+                  <th>Asimetría / Estado</th>
                 </tr>
               </thead>
               <tbody>
@@ -1426,7 +1421,7 @@
                   <td id="comp-time-diff">— s</td>
                 </tr>
                 <tr>
-                  <td><strong>Desviación Máx. Línea Media</strong></td>
+                  <td><strong>Tronco / Clavícula (&lt; 60°)</strong></td>
                   <td id="comp-trunk-right">— °</td>
                   <td id="comp-trunk-left">— °</td>
                   <td id="comp-trunk-status">—</td>
@@ -1453,7 +1448,7 @@
           </div>
           <div class="form-group">
             <label>Observaciones clínicas</label>
-            <textarea id="input-obs" rows="4" placeholder="Estrategia observada, tolerancia, compensación de tronco..." oninput="syncPatientData()"></textarea>
+            <textarea id="input-obs" rows="4" placeholder="Estrategia observada, tolerancia, elevación clavicular temprana (<60°) o compensación de tronco..." oninput="syncPatientData()"></textarea>
           </div>
           <button class="btn-primary" onclick="downloadRealPDF()" style="width: 100%; padding: 12px;">Descargar reporte PDF (Seleccionados)</button>
           <button class="btn-outline" onclick="exportCSV()" style="width: 100%;">Descargar señales CSV (Seleccionados)</button>
@@ -1469,7 +1464,7 @@
         <div>
           <div class="page-kicker">FUNDAMENTO BIOMECÁNICO</div>
           <h1 class="page-title">Guía y evidencia<span>.</span></h1>
-          <p class="page-subtitle">Protocolo estandarizado basado en Kessel & Watson (Arco Doloroso 60°–120°).</p>
+          <p class="page-subtitle">Protocolo estandarizado en Plano Frontal basado en Kessel & Watson (Arco Doloroso 60°–120°).</p>
         </div>
         <div class="page-actions">
           <button class="btn-primary" onclick="speakFullInstructions()">Escuchar instrucciones</button>
@@ -1479,9 +1474,9 @@
 
       <div class="detail-grid-2">
         <div class="card"><strong style="color: var(--primary);">01 · Fase Concéntrica vs. Excéntrica</strong><p style="font-size: 0.85rem; color: var(--text-muted);">El punto más alto de la curva marca la transición entre la elevación (concéntrico) y el descenso (excéntrico). En disquinesia escapular o pinzamiento subacromial, el descenso suele mostrar pérdida de control motor o aceleración brusca en el arco 60°–120°.</p></div>
-        <div class="card"><strong style="color: var(--primary);">02 · Recorte de Fragmento en Video</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Al cargar un video local, usa la barra deslizadora y los botones "✂ Inicio [IN]" y "✂ Fin [OUT]" para aislar exactamente la repetición de abducción sin tiempos muertos previos ni posteriores.</p></div>
-        <div class="card"><strong style="color: var(--primary);">03 · Selección de Intentos</strong><p style="font-size: 0.85rem; color: var(--text-muted);">En el historial puedes marcar o desmarcar cada intento o eliminarlo. Solo los intentos seleccionados se incluyen en el PDF y gráfico.</p></div>
-        <div class="card"><strong style="color: var(--primary);">04 · Compensación de Tronco</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Una inclinación lateral superior a 5° respecto a la vertical indica estrategia compensatoria del tronco.</p></div>
+        <div class="card"><strong style="color: var(--primary);">02 · Elevación Clavicular Temprana (&lt; 60°)</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Durante los primeros 60° de abducción (fase de asentamiento escapular), la clavícula no debe inclinarse más de 5°. Si supera los 5° antes de llegar a los 60°, se clasifica como compensación escapular precoz (shrug sign) y se registran los grados exactos.</p></div>
+        <div class="card"><strong style="color: var(--primary);">03 · Crestas Ilíacas y Tronco (&gt; 5°)</strong><p style="font-size: 0.85rem; color: var(--text-muted);">La línea horizontal inferior sobre las crestas ilíacas verifica la estabilidad pélvica, mientras el eje vertical central detecta inclinación lateral de tronco superior a 5°.</p></div>
+        <div class="card"><strong style="color: var(--primary);">04 · Recorte de Fragmento en Video</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Al cargar un video local, usa la barra deslizadora y los botones "✂ Inicio [IN]" y "✂ Fin [OUT]" para aislar exactamente la repetición de abducción.</p></div>
       </div>
     </div>
 
@@ -1609,19 +1604,21 @@
 
   <script>
     const TRUNK_LIMIT_DEG = 5;
+    const CLAVICLE_LIMIT_DEG = 5;
+    const CLAVICLE_EARLY_ANGLE_LIMIT = 60;
     const LEFT_ARM_COLOR = '#3282f6';
     const RIGHT_ARM_COLOR = '#8e5b9f';
     const STORAGE_KEY = 'kinearc_people_db_v1';
     const VALIDATION_STORAGE_KEY = 'kinearc_validation_db_v1';
+    const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
     let peopleDB = [];
     let validationDB = [];
     let activePersonId = null;
     let tempPhotoBase64 = null;
     let lockedKpiState = null;
-    let isHandSensorEnabled = true;
+    let isHandSensorEnabled = !isMobileDevice;
     let cameraFacingMode = 'user';
-    let currentPlane = 'Frontal';
 
     // VARIABLES DE RECORTE DE VIDEO (IN / OUT)
     let videoTrimStart = 0;
@@ -1641,19 +1638,44 @@
         id: 1, side: 'Derecho', maxAngle: 142, painTime: '2.1',
         concPainTime: '1.1', eccPainTime: '1.0',
         concMaxSpeed: 32, eccMaxSpeed: 34,
-        maxTrunk: 3, maxSpeed: 34, comp: 'No',
+        maxTrunk: 3, maxClavicle: 2, maxClavicleBelow60: 2, clavicleEarlyComp: false,
+        maxPelvis: 1, maxSpeed: 34, comp: 'No',
         points: DEMO_RIGHT_POINTS, selected: true, isDemo: true
       },
       {
         id: 2, side: 'Izquierdo', maxAngle: 154, painTime: '1.8',
         concPainTime: '0.9', eccPainTime: '0.9',
         concMaxSpeed: 36, eccMaxSpeed: 38,
-        maxTrunk: 2, maxSpeed: 38, comp: 'No',
+        maxTrunk: 2, maxClavicle: 1, maxClavicleBelow60: 1, clavicleEarlyComp: false,
+        maxPelvis: 1, maxSpeed: 38, comp: 'No',
         points: DEMO_LEFT_POINTS, selected: true, isDemo: true
       }
     ];
 
     document.getElementById('strip-date').innerText = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    function syncHandSensorButtonUI() {
+      const btn = document.getElementById('btn-toggle-hand-sensor');
+      const txt = document.getElementById('txt-hand-sensor-status');
+      const titleEl = document.getElementById('cam-gesture-title');
+      const hintEl = document.getElementById('cam-gesture-hint');
+      if (!btn || !txt) return;
+
+      if (isHandSensorEnabled) {
+        btn.className = 'btn-sensor-on';
+        txt.innerText = 'Sensor mano: ON';
+        titleEl.innerText = 'Sensor de mano activo';
+        hintEl.innerText = selectedSide === 'left'
+          ? 'Muestra la palma derecha para iniciar Hombro Izquierdo.'
+          : 'Muestra la palma izquierda para iniciar Hombro Derecho.';
+      } else {
+        btn.className = 'btn-sensor-off';
+        txt.innerText = 'Sensor mano: OFF';
+        titleEl.innerText = 'Sensor de mano desactivado';
+        hintEl.innerText = 'Usa el botón "Iniciar intento" para comenzar la evaluación.';
+        palmHoldFrames = 0;
+      }
+    }
 
     function analyzeConcentricEccentric(points) {
       if (!points || points.length < 2) {
@@ -1813,25 +1835,7 @@
 
     function toggleHandSensor() {
       isHandSensorEnabled = !isHandSensorEnabled;
-      const btn = document.getElementById('btn-toggle-hand-sensor');
-      const txt = document.getElementById('txt-hand-sensor-status');
-      const titleEl = document.getElementById('cam-gesture-title');
-      const hintEl = document.getElementById('cam-gesture-hint');
-
-      if (isHandSensorEnabled) {
-        btn.className = 'btn-sensor-on';
-        txt.innerText = 'Sensor mano: ON';
-        titleEl.innerText = 'Sensor de mano activo';
-        hintEl.innerText = selectedSide === 'left'
-          ? 'Muestra la palma derecha para iniciar Hombro Izquierdo.'
-          : 'Muestra la palma izquierda para iniciar Hombro Derecho.';
-      } else {
-        btn.className = 'btn-sensor-off';
-        txt.innerText = 'Sensor mano: OFF';
-        titleEl.innerText = 'Sensor de mano desactivado';
-        hintEl.innerText = 'Usa el botón "Iniciar intento" para comenzar la evaluación.';
-        palmHoldFrames = 0;
-      }
+      syncHandSensorButtonUI();
     }
 
     function loadPeopleDB() {
@@ -1841,6 +1845,7 @@
       } catch (e) {
         peopleDB = [];
       }
+      syncHandSensorButtonUI();
       enterDemoMode();
       updatePeopleUI();
       updateReportPersonSelector();
@@ -1864,14 +1869,14 @@
       angleChart.data.datasets[1].data = leftPts || [];
       angleChart.data.datasets[2].data = rAnalysis.peakPoint ? [rAnalysis.peakPoint] : [];
       angleChart.data.datasets[3].data = lAnalysis.peakPoint ? [lAnalysis.peakPoint] : [];
-      angleChart.update();
+      angleChart.update('none');
     }
 
     function enterDemoMode() {
       activePersonId = null;
       attemptsHistory = JSON.parse(JSON.stringify(DEMO_ATTEMPTS));
-      rightArmData = { points: DEMO_RIGHT_POINTS, maxRom: 142, painTime: 2.1, maxTrunk: 3 };
-      leftArmData = { points: DEMO_LEFT_POINTS, maxRom: 154, painTime: 1.8, maxTrunk: 2 };
+      rightArmData = { points: DEMO_RIGHT_POINTS, maxRom: 142, painTime: 2.1, maxTrunk: 3, maxClavicleBelow60: 2, clavicleEarlyComp: false };
+      leftArmData = { points: DEMO_LEFT_POINTS, maxRom: 154, painTime: 1.8, maxTrunk: 2, maxClavicleBelow60: 1, clavicleEarlyComp: false };
 
       document.getElementById('eval-capture-workspace').style.display = 'none';
       document.getElementById('eval-safety-banner').style.display = 'none';
@@ -1892,7 +1897,7 @@
       document.getElementById('active-person-kicker').innerText = 'Ejemplo ilustrativo (No es una persona real)';
       document.getElementById('active-person-name').innerText = 'Sujeto de Ejemplo (Vista previa)';
       document.getElementById('active-person-details').innerText = 'Datos de muestra para visualizar el funcionamiento del sistema';
-      document.getElementById('strip-patient-info').innerText = 'Evaluación clínica · Modo de ejemplo ilustrativo';
+      document.getElementById('strip-patient-info').innerText = 'Evaluación clínica · Plano Frontal · Vista de ejemplo';
 
       lockKpisFromAttempt(DEMO_ATTEMPTS[0]);
       document.getElementById('kpi-side-label').innerText = 'Hombro derecho (Ejemplo)';
@@ -1966,8 +1971,8 @@
         position: position || 'Sin especificar',
         photo: tempPhotoBase64,
         attempts: [],
-        rightArm: { points: [], maxRom: null, painTime: null, maxTrunk: null },
-        leftArm: { points: [], maxRom: null, painTime: null, maxTrunk: null },
+        rightArm: { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicleBelow60: null, clavicleEarlyComp: false },
+        leftArm: { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicleBelow60: null, clavicleEarlyComp: false },
         obs: ''
       };
 
@@ -1998,8 +2003,8 @@
         position: position || 'Sin especificar',
         photo: null,
         attempts: [],
-        rightArm: { points: [], maxRom: null, painTime: null, maxTrunk: null },
-        leftArm: { points: [], maxRom: null, painTime: null, maxTrunk: null },
+        rightArm: { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicleBelow60: null, clavicleEarlyComp: false },
+        leftArm: { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicleBelow60: null, clavicleEarlyComp: false },
         obs: ''
       };
 
@@ -2067,12 +2072,17 @@
 
       attemptsHistory = (p.attempts || []).map(a => {
         const phases = analyzeConcentricEccentric(a.points || []);
+        const maxClav60 = a.maxClavicleBelow60 !== undefined ? a.maxClavicleBelow60 : (a.maxClavicle || 0);
         return {
           ...a,
           concPainTime: a.concPainTime !== undefined ? a.concPainTime : phases.concPainTime.toFixed(1),
           eccPainTime: a.eccPainTime !== undefined ? a.eccPainTime : phases.eccPainTime.toFixed(1),
           concMaxSpeed: a.concMaxSpeed !== undefined ? a.concMaxSpeed : phases.concMaxSpeed,
           eccMaxSpeed: a.eccMaxSpeed !== undefined ? a.eccMaxSpeed : phases.eccMaxSpeed,
+          maxClavicle: a.maxClavicle !== undefined ? a.maxClavicle : 0,
+          maxClavicleBelow60: maxClav60,
+          clavicleEarlyComp: a.clavicleEarlyComp !== undefined ? a.clavicleEarlyComp : (maxClav60 > CLAVICLE_LIMIT_DEG),
+          maxPelvis: a.maxPelvis !== undefined ? a.maxPelvis : 0,
           selected: a.selected !== undefined ? a.selected : true
         };
       });
@@ -2090,7 +2100,7 @@
       document.getElementById('active-person-kicker').innerText = 'Persona en evaluación';
       document.getElementById('active-person-name').innerText = `${p.lastName}, ${p.firstName}`;
       document.getElementById('active-person-details').innerText = `Edad: ${p.age} años · Masa: ${p.mass} kg · ${p.sport} (${p.position})`;
-      document.getElementById('strip-patient-info').innerText = `Evaluación clínica · ${p.lastName}, ${p.firstName} (${p.mass} kg)`;
+      document.getElementById('strip-patient-info').innerText = `Evaluación clínica · Plano Frontal · ${p.lastName}, ${p.firstName} (${p.mass} kg)`;
       document.getElementById('input-obs').value = p.obs || '';
 
       if (attemptsHistory.length > 0) {
@@ -2106,6 +2116,7 @@
     }
 
     function lockKpisFromAttempt(attempt) {
+      const clav60 = attempt.maxClavicleBelow60 !== undefined ? attempt.maxClavicleBelow60 : (attempt.maxClavicle || 0);
       lockedKpiState = {
         sideLabel: attempt.side === 'Izquierdo' ? 'Hombro izquierdo' : 'Hombro derecho',
         maxRom: attempt.maxAngle,
@@ -2115,6 +2126,9 @@
         concMaxSpeed: attempt.concMaxSpeed || 0,
         eccMaxSpeed: attempt.eccMaxSpeed || 0,
         maxTrunk: attempt.maxTrunk,
+        maxClavicleBelow60: clav60,
+        clavicleEarlyComp: clav60 > CLAVICLE_LIMIT_DEG,
+        maxPelvis: attempt.maxPelvis || 0,
         maxSpeed: attempt.maxSpeed || 0
       };
       renderLockedKpis();
@@ -2128,11 +2142,20 @@
         : `${lockedKpiState.sideLabel} (Ejemplo)`;
       document.getElementById('kpi-pain-time').innerHTML = `${lockedKpiState.painTime} <small>s</small>`;
       document.getElementById('kpi-phase-breakdown').innerText = `Subida (Conc.): ${lockedKpiState.concPainTime}s · Bajada (Exc.): ${lockedKpiState.eccPainTime}s`;
-      document.getElementById('kpi-trunk-angle').innerHTML = `${lockedKpiState.maxTrunk} <small>°</small>`;
-      const isComp = lockedKpiState.maxTrunk > TRUNK_LIMIT_DEG;
-      document.getElementById('kpi-comp-status').innerText = isComp
-        ? `Compensación (>${TRUNK_LIMIT_DEG}°)`
-        : `Tronco alineado (≤${TRUNK_LIMIT_DEG}°)`;
+
+      const trunkValEl = document.getElementById('kpi-trunk-angle');
+      const compStatusEl = document.getElementById('kpi-comp-status');
+      trunkValEl.innerHTML = `Tr: ${lockedKpiState.maxTrunk}° · Cl: ${lockedKpiState.maxClavicleBelow60}°`;
+      if (lockedKpiState.clavicleEarlyComp || lockedKpiState.maxTrunk > TRUNK_LIMIT_DEG) {
+        trunkValEl.style.color = 'var(--danger)';
+        compStatusEl.innerText = lockedKpiState.clavicleEarlyComp
+          ? `¡Compensación clavícula <60° (${lockedKpiState.maxClavicleBelow60}°)! · Crestas: ${lockedKpiState.maxPelvis}°`
+          : `¡Compensación tronco (>${TRUNK_LIMIT_DEG}°)! · Crestas: ${lockedKpiState.maxPelvis}°`;
+      } else {
+        trunkValEl.style.color = 'var(--text)';
+        compStatusEl.innerText = `Clavícula <60°: ${lockedKpiState.maxClavicleBelow60}° (Normal) · Crestas: ${lockedKpiState.maxPelvis}°`;
+      }
+
       document.getElementById('kpi-speed').innerHTML = `${lockedKpiState.maxSpeed} <small>°/s</small>`;
       document.getElementById('txt-fps').innerText = `Subida: ${lockedKpiState.concMaxSpeed}°/s · Bajada: ${lockedKpiState.eccMaxSpeed}°/s`;
 
@@ -2156,8 +2179,10 @@
       document.getElementById('kpi-side-label').innerText = selectedSide === 'left' ? 'Hombro izquierdo' : 'Hombro derecho';
       document.getElementById('kpi-pain-time').innerHTML = '— <small>s</small>';
       document.getElementById('kpi-phase-breakdown').innerText = 'Subida (Conc.): — · Bajada (Exc.): —';
-      document.getElementById('kpi-trunk-angle').innerHTML = '— <small>°</small>';
-      document.getElementById('kpi-comp-status').innerText = `Tronco alineado (≤ ${TRUNK_LIMIT_DEG}°)`;
+      const trunkValEl = document.getElementById('kpi-trunk-angle');
+      trunkValEl.style.color = 'var(--text)';
+      trunkValEl.innerHTML = 'Tr: — · Cl: —';
+      document.getElementById('kpi-comp-status').innerText = `Clavícula <60°: — · Crestas: —`;
       document.getElementById('kpi-speed').innerHTML = '— <small>°/s</small>';
     }
 
@@ -2172,12 +2197,26 @@
       const lastLeft = selectedLeft.length > 0 ? selectedLeft[selectedLeft.length - 1] : null;
 
       rightArmData = lastRight
-        ? { points: lastRight.points || [], maxRom: lastRight.maxAngle, painTime: parseFloat(lastRight.painTime), maxTrunk: lastRight.maxTrunk }
-        : { points: [], maxRom: null, painTime: null, maxTrunk: null };
+        ? {
+            points: lastRight.points || [],
+            maxRom: lastRight.maxAngle,
+            painTime: parseFloat(lastRight.painTime),
+            maxTrunk: lastRight.maxTrunk,
+            maxClavicleBelow60: lastRight.maxClavicleBelow60 !== undefined ? lastRight.maxClavicleBelow60 : (lastRight.maxClavicle || 0),
+            clavicleEarlyComp: lastRight.clavicleEarlyComp || false
+          }
+        : { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicleBelow60: null, clavicleEarlyComp: false };
 
       leftArmData = lastLeft
-        ? { points: lastLeft.points || [], maxRom: lastLeft.maxAngle, painTime: parseFloat(lastLeft.painTime), maxTrunk: lastLeft.maxTrunk }
-        : { points: [], maxRom: null, painTime: null, maxTrunk: null };
+        ? {
+            points: lastLeft.points || [],
+            maxRom: lastLeft.maxAngle,
+            painTime: parseFloat(lastLeft.painTime),
+            maxTrunk: lastLeft.maxTrunk,
+            maxClavicleBelow60: lastLeft.maxClavicleBelow60 !== undefined ? lastLeft.maxClavicleBelow60 : (lastLeft.maxClavicle || 0),
+            clavicleEarlyComp: lastLeft.clavicleEarlyComp || false
+          }
+        : { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicleBelow60: null, clavicleEarlyComp: false };
 
       if (p) {
         p.rightArm = rightArmData;
@@ -2359,7 +2398,7 @@
       } else {
         document.getElementById('rep-name').innerText = 'Sujeto de Ejemplo (Vista previa)';
         document.getElementById('rep-age-mass').innerText = '21 años · 65 kg';
-        document.getElementById('rep-sport').innerText = 'Demostración cinemática';
+        document.getElementById('rep-sport').innerText = 'Demostración cinemática (Plano Frontal)';
       }
 
       document.getElementById('rep-status').innerText = status;
@@ -2370,14 +2409,7 @@
       const camLabel = sourceMode === 'file'
         ? 'Video local'
         : (cameraFacingMode === 'environment' ? 'Cámara trasera' : 'Cámara frontal');
-      document.getElementById('cam-plane-foot').innerText = `PLANO ${currentPlane.toUpperCase()} · ${camLabel}`;
-    }
-
-    function setPlane(plane) {
-      currentPlane = plane;
-      document.getElementById('btn-plane-front').className = plane === 'Frontal' ? 'pill-btn active' : 'pill-btn';
-      document.getElementById('btn-plane-scap').className = plane === 'Escapular' ? 'pill-btn active' : 'pill-btn';
-      updateCamFooterText();
+      document.getElementById('cam-plane-foot').innerText = `PLANO FRONTAL · ${camLabel}`;
     }
 
     function triggerVideoPicker() {
@@ -2403,7 +2435,7 @@
       doc.setFont("helvetica", "bold");
       doc.setFontSize(19);
       doc.setTextColor(110, 65, 126);
-      doc.text("KineArc · Reporte Clínico Bilateral de Hombro", 14, 18);
+      doc.text("KineArc · Reporte Clínico Bilateral (Plano Frontal)", 14, 18);
 
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9);
@@ -2447,7 +2479,7 @@
       doc.text(document.getElementById('comp-time-left').innerText, 124, 97);
       doc.text(document.getElementById('comp-time-diff').innerText, 164, 97);
 
-      doc.text("Desviación Máx. Tronco (>5°)", 16, 104);
+      doc.text("Tronco / Clavícula (<60°)", 16, 104);
       doc.text(document.getElementById('comp-trunk-right').innerText, 82, 104);
       doc.text(document.getElementById('comp-trunk-left').innerText, 124, 104);
       doc.text(document.getElementById('comp-trunk-status').innerText, 164, 104);
@@ -2462,7 +2494,7 @@
       let y = 185;
       doc.setFont("helvetica", "bold");
       doc.setFontSize(11);
-      doc.text(`4. DESGLOSE CONCÉNTRICO / EXCÉNTRICO DE INTENTOS (${selectedAttempts.length})`, 14, y);
+      doc.text(`4. DESGLOSE CONCÉNTRICO / EXCÉNTRICO Y COMPENSACIONES (${selectedAttempts.length})`, 14, y);
       y += 7;
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8.5);
@@ -2471,7 +2503,8 @@
         y += 7;
       } else {
         selectedAttempts.forEach(a => {
-          doc.text(`Intento ${a.id} (${a.side}): ROM ${a.maxAngle}° | Arco Subida: ${a.concPainTime || 0}s / Bajada: ${a.eccPainTime || 0}s | Vel. Bajada: ${a.eccMaxSpeed || 0}°/s | Tronco: ${a.maxTrunk}°`, 14, y);
+          const clav60 = a.maxClavicleBelow60 !== undefined ? a.maxClavicleBelow60 : (a.maxClavicle || 0);
+          doc.text(`Intento ${a.id} (${a.side}): ROM ${a.maxAngle}° | Arco Sub: ${a.concPainTime || 0}s / Baj: ${a.eccPainTime || 0}s | Tronco: ${a.maxTrunk}° | Clavícula <60°: ${clav60}° | Crestas: ${a.maxPelvis || 0}°`, 14, y);
           y += 6;
         });
       }
@@ -2488,12 +2521,15 @@
       doc.save(`Reporte_KineArc_${p.lastName}_${p.firstName}.pdf`);
     }
 
-    // PROCESAMIENTO DE POSE Y MANOS
+    // =========================================================
+    // PROCESAMIENTO DE POSE CON CLAVÍCULA (< 60°), CRESTAS Y TRONCO
+    // =========================================================
     const videoElement = document.getElementById('webcam');
     const canvasElement = document.getElementById('output_canvas');
     const canvasCtx = canvasElement.getContext('2d');
     
     let isCameraActive = false;
+    let isInitializingCamera = false;
     let cameraAnimationFrameId = null;
     let videoLoopFrameId = null;
     let currentMediaStream = null;
@@ -2512,16 +2548,20 @@
     let currentAngle = 0;
     let maxAngle = 0;
     let maxTrunkDeviation = 0;
+    let maxClavicleTilt = 0;
+    let maxClavicleTiltBelow60 = 0;
+    let clavicleEarlyCompensated = false;
+    let maxPelvicTilt = 0;
     let maxAngularSpeed = 0;
     let timeInPainZone = 0;
-    let trunkCompensation = false;
     let frameTimestamps = [];
     let angleHistory = [];
     let attemptsHistory = [];
     let latestHandResults = null;
+    let chartRenderCounter = 0;
 
-    let rightArmData = { points: [], maxRom: null, painTime: null, maxTrunk: null };
-    let leftArmData = { points: [], maxRom: null, painTime: null, maxTrunk: null };
+    let rightArmData = { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicleBelow60: null, clavicleEarlyComp: false };
+    let leftArmData = { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicleBelow60: null, clavicleEarlyComp: false };
 
     const ctxChart = document.getElementById('angleChart').getContext('2d');
     const painZoneAndPhasePlugin = {
@@ -2601,10 +2641,10 @@
 
     function speakFullInstructions() {
       speak(
-        "Protocolo de evaluación en KineArc. " +
-        "Si el sensor de mano está activado, muestra la palma abierta de la mano contraria por encima del hombro para iniciar la cuenta regresiva de tres segundos. " +
-        "Realiza la elevación lateral lenta y controla el descenso sin inclinar el tronco más de cinco grados. " +
-        "Para detener y guardar la evaluación, desciende ambos brazos pegados a las caderas o presiona el botón detener."
+        "Protocolo de evaluación en plano frontal en KineArc. " +
+        "Ubícate de frente a la cámara. " +
+        "Realiza la elevación lateral lenta del brazo evitando elevar la clavícula antes de los sesenta grados y sin inclinar el tronco ni las caderas más de cinco grados. " +
+        "Para detener y guardar la evaluación, desciende ambos brazos pegados al cuerpo o presiona detener."
       );
     }
 
@@ -2615,6 +2655,13 @@
       let angle = Math.abs((radians * 180.0) / Math.PI);
       if (angle > 180.0) angle = 360 - angle;
       return Math.round(angle);
+    }
+
+    function calculateHorizontalTiltDeg(pLeft, pRight, w, h) {
+      const dx = Math.abs((pRight.x - pLeft.x) * w);
+      const dy = Math.abs((pRight.y - pLeft.y) * h);
+      if (dx < 1) return 0;
+      return Math.round(Math.atan2(dy, dx) * (180 / Math.PI));
     }
 
     function dist2D(a, b) {
@@ -2635,11 +2682,21 @@
     }
 
     const hands = new Hands({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}` });
-    hands.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: 0.65, minTrackingConfidence: 0.55 });
+    hands.setOptions({
+      maxNumHands: 1,
+      modelComplexity: 0,
+      minDetectionConfidence: 0.65,
+      minTrackingConfidence: 0.55
+    });
     hands.onResults((res) => { latestHandResults = res; });
 
     const pose = new Pose({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}` });
-    pose.setOptions({ modelComplexity: 1, smoothLandmarks: true, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+    pose.setOptions({
+      modelComplexity: isMobileDevice ? 0 : 1,
+      smoothLandmarks: true,
+      minDetectionConfidence: 0.5,
+      minTrackingConfidence: 0.5
+    });
     pose.onResults(onResults);
 
     function shouldMirrorCanvas() {
@@ -2647,7 +2704,6 @@
     }
 
     function onResults(results) {
-      // Ajustar resolución interna del canvas exactamente al video/cámara para eliminar bordes negros
       if (results.image && results.image.width && results.image.height) {
         if (canvasElement.width !== results.image.width || canvasElement.height !== results.image.height) {
           canvasElement.width = results.image.width;
@@ -2701,7 +2757,13 @@
           const dx = (midShoulder.x - midHip.x) * canvasElement.width;
           const dy = (midHip.y - midShoulder.y) * canvasElement.height;
           const trunkDeviation = Math.round(Math.abs(Math.atan2(dx, dy) * (180 / Math.PI)));
-          trunkCompensation = trunkDeviation > TRUNK_LIMIT_DEG;
+
+          // Cálculo de inclinación horizontal de Clavículas y Crestas Ilíacas
+          const clavicleTilt = calculateHorizontalTiltDeg(leftShoulder, rightShoulder, canvasElement.width, canvasElement.height);
+          const pelvicTilt = calculateHorizontalTiltDeg(leftHip, rightHip, canvasElement.width, canvasElement.height);
+
+          // Regla clínica: elevación de clavícula > 5° ANTES de llegar a los 60° de abducción
+          const isClavicleCompNow = currentAngle < CLAVICLE_EARLY_ANGLE_LIMIT && clavicleTilt > CLAVICLE_LIMIT_DEG;
 
           let instSpeed = 0;
           angleHistory.push({ t: now, a: currentAngle });
@@ -2728,9 +2790,9 @@
 
             if (nonEvalPalmDetected) {
               palmHoldFrames++;
-              document.getElementById('cam-signal-pill').innerText = `PALMA (${Math.min(100, Math.round((palmHoldFrames/14)*100))}%)`;
+              document.getElementById('cam-signal-pill').innerText = `PALMA (${Math.min(100, Math.round((palmHoldFrames/10)*100))}%)`;
               document.getElementById('cam-signal-pill').classList.add('gesture-ready');
-              if (palmHoldFrames >= 14) {
+              if (palmHoldFrames >= 10) {
                 palmHoldFrames = 0;
                 startGuidedTest();
               }
@@ -2748,9 +2810,22 @@
 
             if (currentAngle > maxAngle) maxAngle = currentAngle;
             if (trunkDeviation > maxTrunkDeviation) maxTrunkDeviation = trunkDeviation;
+            if (clavicleTilt > maxClavicleTilt) maxClavicleTilt = clavicleTilt;
+
+            // Registrar los grados máximos de elevación clavicular ocurridos antes de los 60° de abducción
+            if (currentAngle < CLAVICLE_EARLY_ANGLE_LIMIT) {
+              if (clavicleTilt > maxClavicleTiltBelow60) {
+                maxClavicleTiltBelow60 = clavicleTilt;
+              }
+              if (clavicleTilt > CLAVICLE_LIMIT_DEG) {
+                clavicleEarlyCompensated = true;
+              }
+            }
+
+            if (pelvicTilt > maxPelvicTilt) maxPelvicTilt = pelvicTilt;
             if (instSpeed > maxAngularSpeed) maxAngularSpeed = instSpeed;
             if (currentAngle >= 60 && currentAngle <= 120) {
-              timeInPainZone += 1 / (frameTimestamps.length || 30);
+              timeInPainZone += 1 / (frameTimestamps.length || 20);
             }
             updateChartWithTime(elapsedSec, currentAngle);
 
@@ -2759,10 +2834,19 @@
             document.getElementById('kpi-phase-breakdown').innerText = currentAngle >= maxAngle
               ? 'Fase actual: Concéntrica (Subida)'
               : 'Fase actual: Excéntrica (Bajada)';
-            document.getElementById('kpi-trunk-angle').innerHTML = `${maxTrunkDeviation} <small>°</small>`;
-            document.getElementById('kpi-comp-status').innerText = (maxTrunkDeviation > TRUNK_LIMIT_DEG)
-              ? `Compensación (>${TRUNK_LIMIT_DEG}°)`
-              : `Tronco alineado (≤${TRUNK_LIMIT_DEG}°)`;
+
+            const trunkValEl = document.getElementById('kpi-trunk-angle');
+            trunkValEl.innerHTML = `Tr: ${maxTrunkDeviation}° · Cl: ${maxClavicleTiltBelow60}°`;
+            if (clavicleEarlyCompensated || maxTrunkDeviation > TRUNK_LIMIT_DEG) {
+              trunkValEl.style.color = 'var(--danger)';
+              document.getElementById('kpi-comp-status').innerText = clavicleEarlyCompensated
+                ? `¡Compensación clavícula <60° (${maxClavicleTiltBelow60}°)! · Crestas: ${maxPelvicTilt}°`
+                : `¡Compensación tronco (>${TRUNK_LIMIT_DEG}°)! · Crestas: ${maxPelvicTilt}°`;
+            } else {
+              trunkValEl.style.color = 'var(--text)';
+              document.getElementById('kpi-comp-status').innerText = `Clavícula <60°: ${maxClavicleTiltBelow60}° · Crestas: ${maxPelvicTilt}°`;
+            }
+
             document.getElementById('kpi-speed').innerHTML = `${instSpeed} <small>°/s</small>`;
 
             if (sourceMode === 'webcam' && elapsedSec > 1.8 && rightWrist && leftWrist) {
@@ -2774,7 +2858,7 @@
               if (bothArmsDown && rightHandAtSide && leftHandAtSide) {
                 neutralHoldFrames++;
                 document.getElementById('cam-signal-pill').innerText = "DETENIENDO...";
-                if (neutralHoldFrames >= 16) {
+                if (neutralHoldFrames >= 10) {
                   neutralHoldFrames = 0;
                   finishTestExecution();
                 }
@@ -2786,14 +2870,18 @@
           } else if (!lockedKpiState) {
             document.getElementById('kpi-max-angle').innerHTML = `${currentAngle} <small>°</small>`;
             document.getElementById('kpi-pain-time').innerHTML = `0.0 <small>s</small>`;
-            document.getElementById('kpi-trunk-angle').innerHTML = `${trunkDeviation} <small>°</small>`;
-            document.getElementById('kpi-comp-status').innerText = trunkCompensation
-              ? `Compensación (>${TRUNK_LIMIT_DEG}°)`
-              : `Tronco alineado (≤${TRUNK_LIMIT_DEG}°)`;
+            const trunkValEl = document.getElementById('kpi-trunk-angle');
+            trunkValEl.innerHTML = `Tr: ${trunkDeviation}° · Cl: ${clavicleTilt}°`;
+            trunkValEl.style.color = (isClavicleCompNow || trunkDeviation > TRUNK_LIMIT_DEG) ? 'var(--danger)' : 'var(--text)';
+            document.getElementById('kpi-comp-status').innerText = isClavicleCompNow
+              ? `¡Compensación clavícula <60° (${clavicleTilt}°)! · Crestas: ${pelvicTilt}°`
+              : `Clavícula (${currentAngle < 60 ? '<60°' : '≥60°'}): ${clavicleTilt}° · Crestas: ${pelvicTilt}°`;
             document.getElementById('kpi-speed').innerHTML = `${instSpeed} <small>°/s</small>`;
           }
 
-          drawMidlineAndTrunk(midHip, midShoulder, trunkDeviation, trunkCompensation, mirror);
+          // Dibujo de 2 líneas horizontales (Clavículas y Crestas Ilíacas) + Eje de Tronco
+          drawHorizontalAlignmentLines(leftShoulder, rightShoulder, clavicleTilt, isClavicleCompNow, leftHip, rightHip, pelvicTilt, mirror);
+          drawMidlineAndTrunk(midHip, midShoulder, trunkDeviation, trunkDeviation > TRUNK_LIMIT_DEG, mirror);
 
           const armColor = isLeft ? LEFT_ARM_COLOR : RIGHT_ARM_COLOR;
           drawSegment(shoulder, elbow, armColor);
@@ -2805,6 +2893,93 @@
         }
       }
       canvasCtx.restore();
+    }
+
+    function drawCanvasLabel(text, x, y, color, isMirrored) {
+      canvasCtx.save();
+      const fontSize = Math.max(11, Math.round(canvasElement.width * 0.02));
+      canvasCtx.font = `bold ${fontSize}px sans-serif`;
+      canvasCtx.fillStyle = color;
+      if (isMirrored) {
+        canvasCtx.translate(x, y);
+        canvasCtx.scale(-1, 1);
+        canvasCtx.fillText(text, 0, 0);
+      } else {
+        canvasCtx.fillText(text, x, y);
+      }
+      canvasCtx.restore();
+    }
+
+    function drawHorizontalAlignmentLines(lShoulder, rShoulder, clavTilt, isClavCompEarly, lHip, rHip, pelvTilt, isMirrored) {
+      const w = canvasElement.width;
+      const h = canvasElement.height;
+
+      // 1. LÍNEA HORIZONTAL DE CLAVÍCULA / CINTURA ESCAPULAR
+      const lsx = lShoulder.x * w, lsy = lShoulder.y * h;
+      const rsx = rShoulder.x * w, rsy = rShoulder.y * h;
+      const midSy = (lsy + rsy) / 2;
+      const clavColor = isClavCompEarly ? '#ff5252' : '#38bdf8';
+
+      canvasCtx.save();
+      canvasCtx.beginPath();
+      canvasCtx.setLineDash([5, 5]);
+      canvasCtx.moveTo(Math.min(lsx, rsx) - 22, midSy);
+      canvasCtx.lineTo(Math.max(lsx, rsx) + 22, midSy);
+      canvasCtx.lineWidth = 1.8;
+      canvasCtx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+      canvasCtx.stroke();
+      canvasCtx.restore();
+
+      canvasCtx.beginPath();
+      canvasCtx.moveTo(lsx, lsy);
+      canvasCtx.lineTo(rsx, rsy);
+      canvasCtx.lineWidth = 3.5;
+      canvasCtx.strokeStyle = clavColor;
+      canvasCtx.stroke();
+
+      drawPoint(lShoulder, clavColor);
+      drawPoint(rShoulder, clavColor);
+      drawCanvasLabel(
+        isClavCompEarly ? `Clavícula: ${clavTilt}° (COMP. <60°)` : `Clavícula: ${clavTilt}°`,
+        Math.max(lsx, rsx) + 12,
+        midSy - 6,
+        clavColor,
+        isMirrored
+      );
+
+      // 2. LÍNEA HORIZONTAL DE CRESTAS ILÍACAS / CADERAS
+      const lhx = lHip.x * w, lhy = lHip.y * h;
+      const rhx = rHip.x * w, rhy = rHip.y * h;
+      const midHy = (lhy + rhy) / 2;
+      const pelvComp = pelvTilt > TRUNK_LIMIT_DEG;
+      const pelvColor = pelvComp ? '#ff5252' : '#fbbf24';
+
+      canvasCtx.save();
+      canvasCtx.beginPath();
+      canvasCtx.setLineDash([5, 5]);
+      canvasCtx.moveTo(Math.min(lhx, rhx) - 22, midHy);
+      canvasCtx.lineTo(Math.max(lhx, rhx) + 22, midHy);
+      canvasCtx.lineWidth = 1.8;
+      canvasCtx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+      canvasCtx.stroke();
+      canvasCtx.restore();
+
+      canvasCtx.beginPath();
+      canvasCtx.moveTo(lhx, lhy);
+      canvasCtx.lineTo(rhx, rhy);
+      canvasCtx.lineWidth = 3.5;
+      canvasCtx.strokeStyle = pelvColor;
+      canvasCtx.stroke();
+
+      drawPoint(lHip, pelvColor);
+      drawPoint(rHip, pelvColor);
+      drawCanvasLabel(
+        `Crestas: ${pelvTilt}°`,
+        Math.max(lhx, rhx) + 12,
+        midHy + 4,
+        pelvColor,
+        isMirrored
+      );
     }
 
     function drawHandSkeleton(handLm, color) {
@@ -2851,20 +3026,13 @@
       drawPoint(midHip, '#ffffff');
       drawPoint(midShoulder, isCompensated ? '#d9534f' : '#5cb85c');
 
-      canvasCtx.save();
-      const fontSize = Math.max(12, Math.round(canvasElement.width * 0.022));
-      if (isMirrored) {
-        canvasCtx.translate(sx, sy - 14);
-        canvasCtx.scale(-1, 1);
-        canvasCtx.fillStyle = isCompensated ? '#ff6b6b' : '#a7f3d0';
-        canvasCtx.font = `bold ${fontSize}px sans-serif`;
-        canvasCtx.fillText(`Tronco: ${deg}°`, -35, 0);
-      } else {
-        canvasCtx.fillStyle = isCompensated ? '#ff6b6b' : '#a7f3d0';
-        canvasCtx.font = `bold ${fontSize}px sans-serif`;
-        canvasCtx.fillText(`Tronco: ${deg}°`, sx - 35, sy - 14);
-      }
-      canvasCtx.restore();
+      drawCanvasLabel(
+        `Tronco: ${deg}°`,
+        sx - 35,
+        sy - 18,
+        isCompensated ? '#ff6b6b' : '#a7f3d0',
+        isMirrored
+      );
     }
 
     function drawSilhouetteTemplate() {
@@ -2900,9 +3068,12 @@
       const pts = angleChart.data.datasets[datasetIndex].data;
       pts.push({ x: sec, y: angle });
 
-      const analysis = analyzeConcentricEccentric(pts);
-      angleChart.data.datasets[peakDatasetIndex].data = analysis.peakPoint ? [analysis.peakPoint] : [];
-      angleChart.update();
+      chartRenderCounter++;
+      if (chartRenderCounter % 4 === 0) {
+        const analysis = analyzeConcentricEccentric(pts);
+        angleChart.data.datasets[peakDatasetIndex].data = analysis.peakPoint ? [analysis.peakPoint] : [];
+        angleChart.update('none');
+      }
     }
 
     // =========================================================
@@ -3010,18 +3181,28 @@
 
       videoElement.onplay = () => {
         updateScrubberUI();
-        const processVideoLoop = async () => {
-          if (!videoElement.paused && !videoElement.ended && sourceMode === 'file') {
+        let lastVidProcess = 0;
+        let isVidBusy = false;
+        const vidInterval = isMobileDevice ? 48 : 33;
+
+        const processVideoLoop = async (now) => {
+          if (videoElement.paused || videoElement.ended || sourceMode !== 'file') return;
+          videoLoopFrameId = requestAnimationFrame(processVideoLoop);
+
+          if (isVidBusy || (now - lastVidProcess) < vidInterval) return;
+          isVidBusy = true;
+          lastVidProcess = now;
+
+          try {
             await pose.send({ image: videoElement });
             updateScrubberUI();
 
-            // Si estamos evaluando un tramo recortado y llegamos al punto OUT, detener y guardar automáticamente
             if (isTesting && videoTrimEnd !== null && videoElement.currentTime >= videoTrimEnd) {
               videoElement.pause();
               finishTestExecution();
-              return;
             }
-            videoLoopFrameId = requestAnimationFrame(processVideoLoop);
+          } finally {
+            isVidBusy = false;
           }
         };
         videoLoopFrameId = requestAnimationFrame(processVideoLoop);
@@ -3085,44 +3266,92 @@
 
     function toggleSilhouette() { showSilhouette = !showSilhouette; }
 
+    // =========================================================
+    // CÁMARA CON ANTI-CONGELAMIENTO PARA IPHONE (SAFARI) Y ANDROID
+    // =========================================================
     async function startCameraStream() {
+      if (isInitializingCamera) return;
+      isInitializingCamera = true;
+
       if (sourceMode === 'file') exitLocalVideoMode();
       stopCameraStream();
       sourceMode = 'webcam';
       updateCamFooterText();
 
+      const btnCam = document.getElementById('btn-cam');
+      btnCam.disabled = true;
+      btnCam.innerHTML = `<span>Iniciando...</span>`;
+
       try {
         const constraints = {
           video: {
-            facingMode: { ideal: cameraFacingMode },
-            width: { ideal: 640 },
-            height: { ideal: 480 }
+            facingMode: cameraFacingMode,
+            width: { ideal: isMobileDevice ? 480 : 640 },
+            height: { ideal: isMobileDevice ? 360 : 480 }
           },
           audio: false
         };
-        currentMediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+
+        try {
+          currentMediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+        } catch (firstErr) {
+          currentMediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: cameraFacingMode },
+            audio: false
+          });
+        }
+
+        videoElement.setAttribute('playsinline', '');
+        videoElement.setAttribute('webkit-playsinline', '');
+        videoElement.muted = true;
         videoElement.srcObject = currentMediaStream;
         await videoElement.play();
 
         isCameraActive = true;
-        document.getElementById('btn-cam').innerHTML = `<span>Pausar cámara</span>`;
+        btnCam.disabled = false;
+        btnCam.innerHTML = `<span>Pausar cámara</span>`;
         document.getElementById('cam-status-pill').classList.add('live');
         document.getElementById('cam-status-text').innerText = "CÁMARA ACTIVA";
         document.getElementById('btn-rec').disabled = false;
         document.getElementById('step-row-1').classList.add('active');
 
-        const loop = async () => {
+        let lastProcessTime = 0;
+        let isProcessingFrame = false;
+        let processingStartTime = 0;
+        const targetIntervalMs = isMobileDevice ? 50 : 33;
+
+        const loop = async (now) => {
           if (!isCameraActive || sourceMode !== 'webcam') return;
-          if (videoElement.readyState >= 2) {
-            if (isHandSensorEnabled) await hands.send({ image: videoElement });
-            await pose.send({ image: videoElement });
-          }
           cameraAnimationFrameId = requestAnimationFrame(loop);
+
+          if (isProcessingFrame && (now - processingStartTime) > 1500) {
+            isProcessingFrame = false;
+          }
+
+          if (isProcessingFrame || (now - lastProcessTime) < targetIntervalMs) return;
+          if (videoElement.readyState < 2 || videoElement.videoWidth === 0) return;
+
+          isProcessingFrame = true;
+          processingStartTime = now;
+          lastProcessTime = now;
+
+          try {
+            if (isHandSensorEnabled && !isMobileDevice && !isTesting && !isCountingDown) {
+              await hands.send({ image: videoElement });
+            }
+            await pose.send({ image: videoElement });
+          } catch (frameErr) {
+          } finally {
+            isProcessingFrame = false;
+          }
         };
         cameraAnimationFrameId = requestAnimationFrame(loop);
       } catch (err) {
-        alert("No se pudo acceder a la cámara solicitada. Verifica los permisos del navegador.");
+        alert("Error de cámara (" + err.name + "): Verifica que Safari/Chrome tenga permiso de cámara en Ajustes del teléfono.");
         stopCameraStream();
+      } finally {
+        isInitializingCamera = false;
+        btnCam.disabled = false;
       }
     }
 
@@ -3137,7 +3366,9 @@
         currentMediaStream = null;
       }
       videoElement.srcObject = null;
-      document.getElementById('btn-cam').innerHTML = `<span>Activar cámara</span>`;
+      const btnCam = document.getElementById('btn-cam');
+      btnCam.disabled = false;
+      btnCam.innerHTML = `<span>Activar cámara</span>`;
       document.getElementById('cam-status-pill').classList.remove('live');
       document.getElementById('cam-status-text').innerText = "SIN CÁMARA";
       if (sourceMode === 'webcam') document.getElementById('btn-rec').disabled = true;
@@ -3174,14 +3405,19 @@
 
     function calibrateNeutral() {
       document.getElementById('step-row-2').classList.add('active');
-      speak("Calibrando postura neutra y línea media por tres segundos.");
+      speak("Calibrando postura neutra, clavículas y crestas ilíacas por tres segundos.");
     }
 
     function prepareNewRunMetrics() {
       maxAngle = 0;
       maxTrunkDeviation = 0;
+      maxClavicleTilt = 0;
+      maxClavicleTiltBelow60 = 0;
+      clavicleEarlyCompensated = false;
+      maxPelvicTilt = 0;
       maxAngularSpeed = 0;
       timeInPainZone = 0;
+      chartRenderCounter = 0;
 
       document.getElementById('kpi-state-badge').style.display = 'none';
       document.querySelectorAll('.kpi-box').forEach(b => b.classList.remove('locked'));
@@ -3189,14 +3425,17 @@
       document.getElementById('kpi-max-angle').innerHTML = '0 <small>°</small>';
       document.getElementById('kpi-pain-time').innerHTML = '0.0 <small>s</small>';
       document.getElementById('kpi-phase-breakdown').innerText = 'Subida (Conc.): 0.0s · Bajada (Exc.): 0.0s';
-      document.getElementById('kpi-trunk-angle').innerHTML = '0 <small>°</small>';
+      const trunkValEl = document.getElementById('kpi-trunk-angle');
+      trunkValEl.style.color = 'var(--text)';
+      trunkValEl.innerHTML = 'Tr: 0° · Cl: 0°';
+      document.getElementById('kpi-comp-status').innerText = 'Clavícula <60°: 0° · Crestas: 0°';
       document.getElementById('kpi-speed').innerHTML = '0 <small>°/s</small>';
       
       const datasetIndex = selectedSide === 'right' ? 0 : 1;
       const peakDatasetIndex = selectedSide === 'right' ? 2 : 3;
       angleChart.data.datasets[datasetIndex].data = [];
       angleChart.data.datasets[peakDatasetIndex].data = [];
-      angleChart.update();
+      angleChart.update('none');
     }
 
     function handleTestButton() {
@@ -3248,7 +3487,6 @@
       document.getElementById('step-row-2').classList.add('active');
       document.getElementById('step-row-3').classList.add('active');
 
-      // En modo video local salta al punto IN recortado e inicia inmediatamente
       if (sourceMode === 'file') {
         videoElement.currentTime = videoTrimStart;
         runTestExecution();
@@ -3334,7 +3572,10 @@
       if (!p) return;
 
       const attemptNum = attemptsHistory.length + 1;
-      const isComp = maxTrunkDeviation > TRUNK_LIMIT_DEG;
+      const isTrunkComp = maxTrunkDeviation > TRUNK_LIMIT_DEG;
+      const isClavComp = maxClavicleTiltBelow60 > CLAVICLE_LIMIT_DEG;
+      const isComp = isTrunkComp || isClavComp;
+
       const currentPoints = [...angleChart.data.datasets[selectedSide === 'right' ? 0 : 1].data];
       const phases = analyzeConcentricEccentric(currentPoints);
 
@@ -3348,6 +3589,10 @@
         concMaxSpeed: phases.concMaxSpeed,
         eccMaxSpeed: phases.eccMaxSpeed,
         maxTrunk: maxTrunkDeviation,
+        maxClavicle: maxClavicleTilt,
+        maxClavicleBelow60: maxClavicleTiltBelow60,
+        clavicleEarlyComp: isClavComp,
+        maxPelvis: maxPelvicTilt,
         maxSpeed: maxAngularSpeed,
         comp: isComp ? 'Sí' : 'No',
         points: currentPoints,
@@ -3377,7 +3622,10 @@
         : 'Datos ilustrativos de ejemplo (No corresponden a una persona real)';
       if (chkAll) chkAll.checked = selectedCount === attemptsHistory.length;
 
-      tbody.innerHTML = attemptsHistory.map((a, idx) => `
+      tbody.innerHTML = attemptsHistory.map((a, idx) => {
+        const clav60 = a.maxClavicleBelow60 !== undefined ? a.maxClavicleBelow60 : (a.maxClavicle || 0);
+        const clavAlert = clav60 > CLAVICLE_LIMIT_DEG;
+        return `
         <tr class="${a.selected ? '' : 'row-unselected'}">
           <td>
             <input type="checkbox" class="attempt-chk" ${a.selected ? 'checked' : ''} onchange="toggleAttemptSelection(${idx})" title="Incluir en reporte">
@@ -3387,17 +3635,23 @@
           <td><strong>${a.maxAngle}°</strong></td>
           <td>${a.painTime}s <small style="color: var(--text-muted); display:block;">(${a.concPainTime || 0}s / ${a.eccPainTime || 0}s)</small></td>
           <td>${a.eccMaxSpeed || 0}°/s</td>
-          <td>${a.maxTrunk}° (${a.comp})</td>
+          <td>
+            Tr: ${a.maxTrunk}° · <span style="color: ${clavAlert ? 'var(--danger)' : 'inherit'}; font-weight: ${clavAlert ? '700' : '400'};">Cl &lt;60°: ${clav60}°</span>
+            <small style="display:block; color: ${a.comp === 'Sí' ? 'var(--danger)' : 'var(--text-muted)'};">${a.comp === 'Sí' ? 'Compensado' : 'Sin comp.'}</small>
+          </td>
           <td>
             ${a.isDemo ? '' : `<button class="btn-icon-del" onclick="deleteAttempt(${idx})" title="Borrar intento">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
             </button>`}
           </td>
         </tr>
-      `).join('');
+      `}).join('');
     }
 
     function updateComparativeTable() {
+      const rClav = rightArmData.maxClavicleBelow60 || 0;
+      const lClav = leftArmData.maxClavicleBelow60 || 0;
+
       document.getElementById('comp-rom-right').innerText = rightArmData.maxRom !== null ? `${rightArmData.maxRom}°` : '— °';
       document.getElementById('comp-rom-left').innerText = leftArmData.maxRom !== null ? `${leftArmData.maxRom}°` : '— °';
       if (rightArmData.maxRom !== null && leftArmData.maxRom !== null) {
@@ -3416,9 +3670,9 @@
         document.getElementById('comp-time-diff').innerText = '— s';
       }
 
-      document.getElementById('comp-trunk-right').innerText = rightArmData.maxTrunk !== null ? `${rightArmData.maxTrunk}°` : '— °';
-      document.getElementById('comp-trunk-left').innerText = leftArmData.maxTrunk !== null ? `${leftArmData.maxTrunk}°` : '— °';
-      const maxT = Math.max(rightArmData.maxTrunk || 0, leftArmData.maxTrunk || 0);
+      document.getElementById('comp-trunk-right').innerText = rightArmData.maxTrunk !== null ? `Tr: ${rightArmData.maxTrunk}° · Cl: ${rClav}°` : '— °';
+      document.getElementById('comp-trunk-left').innerText = leftArmData.maxTrunk !== null ? `Tr: ${leftArmData.maxTrunk}° · Cl: ${lClav}°` : '— °';
+      const maxT = Math.max(rightArmData.maxTrunk || 0, leftArmData.maxTrunk || 0, rClav, lClav);
       document.getElementById('comp-trunk-status').innerText = (rightArmData.maxTrunk !== null || leftArmData.maxTrunk !== null)
         ? (maxT > TRUNK_LIMIT_DEG ? `Compensación (>${TRUNK_LIMIT_DEG}°)` : 'Sin compensación')
         : '—';
@@ -3429,9 +3683,12 @@
       if (!p) return alert("Selecciona o registra una persona real antes de exportar datos en CSV.");
       const selectedAttempts = attemptsHistory.filter(a => a.selected);
       if (selectedAttempts.length === 0) return alert("Selecciona al menos un intento en la tabla para exportar.");
-      let csv = "Persona,Intento,Brazo,ROM_Maximo,Tiempo_Arco_Total_s,Arco_Subida_Concentrico_s,Arco_Bajada_Excentrico_s,Vel_Subida_deg_s,Vel_Bajada_deg_s,Desviacion_Tronco_deg,Compensacion_Mayor_5deg\n";
+      let csv = "Persona,Plano,Intento,Brazo,ROM_Maximo,Tiempo_Arco_Total_s,Arco_Subida_Concentrico_s,Arco_Bajada_Excentrico_s,Vel_Subida_deg_s,Vel_Bajada_deg_s,Desviacion_Tronco_deg,Clavicula_Antes_60deg,Inclinacion_Crestas_deg,Compensacion_Mayor_5deg\n";
       const pName = `${p.lastName} ${p.firstName}`;
-      selectedAttempts.forEach(a => csv += `"${pName}",${a.id},${a.side},${a.maxAngle},${a.painTime},${a.concPainTime || 0},${a.eccPainTime || 0},${a.concMaxSpeed || 0},${a.eccMaxSpeed || 0},${a.maxTrunk},${a.comp}\n`);
+      selectedAttempts.forEach(a => {
+        const clav60 = a.maxClavicleBelow60 !== undefined ? a.maxClavicleBelow60 : (a.maxClavicle || 0);
+        csv += `"${pName}",Frontal,${a.id},${a.side},${a.maxAngle},${a.painTime},${a.concPainTime || 0},${a.eccPainTime || 0},${a.concMaxSpeed || 0},${a.eccMaxSpeed || 0},${a.maxTrunk},${clav60},${a.maxPelvis || 0},${a.comp}\n`;
+      });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
       link.download = `reporte_${pName.replace(/\s+/g, '_')}.csv`;
