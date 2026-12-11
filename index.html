@@ -1105,7 +1105,7 @@
 
           <div class="audio-prompt-box">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-            <span><strong>Umbral dinámico de clavícula:</strong> Antes de los 60° de abducción tolera hasta <strong>5°</strong>; al llegar a <strong>60°</strong> cuenta hasta <strong>15°</strong> como movimiento clavicular normal y desde allí marca en rojo como compensación.</span>
+            <span><strong>Umbral dinámico de clavícula:</strong> Se calibra automáticamente al iniciar. Antes de 60° de abducción tolera hasta <strong>5°</strong>; desde <strong>60°</strong> cuenta hasta <strong>15°</strong> como movimiento clavicular normal y recién ahí marca en rojo (tras 4 fotogramas sostenidos).</span>
           </div>
         </div>
 
@@ -1164,7 +1164,7 @@
             <div class="step-row" id="step-row-3"><span class="step-circle">3</span><span>Bajar ambos brazos o presionar detener</span></div>
           </div>
 
-          <button class="btn-outline" onclick="calibrateNeutral()" style="width: 100%;">Calibrar postura · 3 s</button>
+          <button class="btn-outline" onclick="calibrateNeutral()" style="width: 100%;">Calibrar postura neutra ahora</button>
           
           <div style="display: flex; gap: 8px; width: 100%;">
             <button id="btn-rec" class="btn-primary" onclick="handleTestButton()" disabled style="flex: 1; padding: 12px;">
@@ -1474,7 +1474,7 @@
 
       <div class="detail-grid-2">
         <div class="card"><strong style="color: var(--primary);">01 · Fase Concéntrica vs. Excéntrica</strong><p style="font-size: 0.85rem; color: var(--text-muted);">El punto más alto de la curva marca la transición entre la elevación (concéntrico) y el descenso (excéntrico). En disquinesia escapular o pinzamiento subacromial, el descenso suele mostrar pérdida de control motor o aceleración brusca en el arco 60°–120°.</p></div>
-        <div class="card"><strong style="color: var(--primary);">02 · Umbral de Clavícula por Fases (5° vs 15°)</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Antes de los 60° de abducción (fase de asentamiento escapular), la clavícula no debe inclinarse más de 5°. A partir de los 60° de abducción, se consideran normales hasta 15° de elevación clavicular fisiológica; solo al superar los 15° se marca en rojo como compensación.</p></div>
+        <div class="card"><strong style="color: var(--primary);">02 · Umbral de Clavícula por Fases (5° vs 15°)</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Al iniciar el movimiento se calibra la inclinación basal en reposo. Antes de los 60° de abducción tolera hasta 5°; desde los 60° en adelante cuenta hasta 15° como movimiento clavicular normal, exigiendo al menos 4 fotogramas seguidos sobre el límite para marcar compensación.</p></div>
         <div class="card"><strong style="color: var(--primary);">03 · Crestas Ilíacas y Tronco (&gt; 5°)</strong><p style="font-size: 0.85rem; color: var(--text-muted);">La línea horizontal inferior sobre las crestas ilíacas verifica la estabilidad pélvica, mientras el eje vertical central detecta inclinación lateral de tronco superior a 5°.</p></div>
         <div class="card"><strong style="color: var(--primary);">04 · Recorte de Fragmento en Video</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Al cargar un video local, usa la barra deslizadora y los botones "✂ Inicio [IN]" y "✂ Fin [OUT]" para aislar exactamente la repetición de abducción.</p></div>
       </div>
@@ -1607,6 +1607,7 @@
     const CLAVICLE_EARLY_LIMIT_DEG = 5;   // Antes de 60° de abducción
     const CLAVICLE_LATE_LIMIT_DEG = 15;   // Desde 60° de abducción en adelante
     const CLAVICLE_PHASE_ANGLE = 60;
+    const COMP_PERSISTENCE_FRAMES = 4;    // Fotogramas consecutivos requeridos para evitar falsos positivos por ruido
     const LEFT_ARM_COLOR = '#3282f6';
     const RIGHT_ARM_COLOR = '#8e5b9f';
     const STORAGE_KEY = 'kinearc_people_db_v1';
@@ -1639,7 +1640,7 @@
         id: 1, side: 'Derecho', maxAngle: 142, painTime: '2.1',
         concPainTime: '1.1', eccPainTime: '1.0',
         concMaxSpeed: 32, eccMaxSpeed: 34,
-        maxTrunk: 3, maxClavicle: 9, maxClavicleBelow60: 2, maxClavicleAbove60: 9, clavicleComp: false,
+        maxTrunk: 3, maxClavicle: 9, clavicleComp: false,
         maxPelvis: 1, maxSpeed: 34, comp: 'No',
         points: DEMO_RIGHT_POINTS, selected: true, isDemo: true
       },
@@ -1647,7 +1648,7 @@
         id: 2, side: 'Izquierdo', maxAngle: 154, painTime: '1.8',
         concPainTime: '0.9', eccPainTime: '0.9',
         concMaxSpeed: 36, eccMaxSpeed: 38,
-        maxTrunk: 2, maxClavicle: 11, maxClavicleBelow60: 1, maxClavicleAbove60: 11, clavicleComp: false,
+        maxTrunk: 2, maxClavicle: 11, clavicleComp: false,
         maxPelvis: 1, maxSpeed: 38, comp: 'No',
         points: DEMO_LEFT_POINTS, selected: true, isDemo: true
       }
@@ -2530,7 +2531,7 @@
     }
 
     // =========================================================
-    // PROCESAMIENTO DE POSE CON CLAVÍCULA (5° <60° / 15° ≥60°)
+    // PROCESAMIENTO DE POSE CON CALIBRACIÓN Y PERSISTENCIA
     // =========================================================
     const videoElement = document.getElementById('webcam');
     const canvasElement = document.getElementById('output_canvas');
@@ -2552,6 +2553,15 @@
     let countdownInterval = null;
     let neutralHoldFrames = 0;
     let palmHoldFrames = 0;
+
+    // Calibración basal y contadores de persistencia anti-ruido
+    let baselineClavicleDeg = 0;
+    let baselinePelvicDeg = 0;
+    let latestRawClavicleDeg = 0;
+    let latestRawPelvicDeg = 0;
+    let needAutoBaseline = false;
+    let clavOverLimitStreak = 0;
+    let trunkOverLimitStreak = 0;
     
     let currentAngle = 0;
     let maxAngle = 0;
@@ -2766,13 +2776,24 @@
           const dy = (midHip.y - midShoulder.y) * canvasElement.height;
           const trunkDeviation = Math.round(Math.abs(Math.atan2(dx, dy) * (180 / Math.PI)));
 
-          // Cálculo de inclinación horizontal de Clavículas y Crestas Ilíacas
-          const clavicleTilt = calculateHorizontalTiltDeg(leftShoulder, rightShoulder, canvasElement.width, canvasElement.height);
-          const pelvicTilt = calculateHorizontalTiltDeg(leftHip, rightHip, canvasElement.width, canvasElement.height);
+          // Ángulos brutos y calibrados respecto a la postura neutra de inicio
+          const rawClav = calculateHorizontalTiltDeg(leftShoulder, rightShoulder, canvasElement.width, canvasElement.height);
+          const rawPelv = calculateHorizontalTiltDeg(leftHip, rightHip, canvasElement.width, canvasElement.height);
+          latestRawClavicleDeg = rawClav;
+          latestRawPelvicDeg = rawPelv;
 
-          // Regla dinámica: < 60° tolera 5°; ≥ 60° tolera 15° como normales y recién ahí marca en rojo
+          if (needAutoBaseline) {
+            baselineClavicleDeg = rawClav;
+            baselinePelvicDeg = rawPelv;
+            needAutoBaseline = false;
+          }
+
+          const clavicleTilt = Math.max(0, rawClav - baselineClavicleDeg);
+          const pelvicTilt = Math.max(0, rawPelv - baselinePelvicDeg);
+
+          // Regla por fase: < 60° tolera 5°; ≥ 60° tolera 15° como normales y recién ahí marca en rojo
           const activeClavLimit = currentAngle < CLAVICLE_PHASE_ANGLE ? CLAVICLE_EARLY_LIMIT_DEG : CLAVICLE_LATE_LIMIT_DEG;
-          const isClavicleCompNow = isClavicleCompensatedAt(currentAngle, clavicleTilt);
+          const isClavicleOverLimit = isClavicleCompensatedAt(currentAngle, clavicleTilt);
 
           let instSpeed = 0;
           angleHistory.push({ t: now, a: currentAngle });
@@ -2820,10 +2841,19 @@
             if (currentAngle > maxAngle) maxAngle = currentAngle;
             if (trunkDeviation > maxTrunkDeviation) maxTrunkDeviation = trunkDeviation;
             if (clavicleTilt > maxClavicleTilt) maxClavicleTilt = clavicleTilt;
-            if (isClavicleCompNow) clavicleCompensatedInRun = true;
-
             if (pelvicTilt > maxPelvicTilt) maxPelvicTilt = pelvicTilt;
             if (instSpeed > maxAngularSpeed) maxAngularSpeed = instSpeed;
+
+            // Persistencia de 4 fotogramas seguidos para confirmar compensación clavicular real
+            if (isClavicleOverLimit) {
+              clavOverLimitStreak++;
+              if (clavOverLimitStreak >= COMP_PERSISTENCE_FRAMES) {
+                clavicleCompensatedInRun = true;
+              }
+            } else {
+              clavOverLimitStreak = 0;
+            }
+
             if (currentAngle >= 60 && currentAngle <= 120) {
               timeInPainZone += 1 / (frameTimestamps.length || 20);
             }
@@ -2872,15 +2902,15 @@
             document.getElementById('kpi-pain-time').innerHTML = `0.0 <small>s</small>`;
             const trunkValEl = document.getElementById('kpi-trunk-angle');
             trunkValEl.innerHTML = `Tr: ${trunkDeviation}° · Cl: ${clavicleTilt}°`;
-            trunkValEl.style.color = (isClavicleCompNow || trunkDeviation > TRUNK_LIMIT_DEG) ? 'var(--danger)' : 'var(--text)';
-            document.getElementById('kpi-comp-status').innerText = isClavicleCompNow
+            trunkValEl.style.color = (isClavicleOverLimit || trunkDeviation > TRUNK_LIMIT_DEG) ? 'var(--danger)' : 'var(--text)';
+            document.getElementById('kpi-comp-status').innerText = isClavicleOverLimit
               ? `¡Compensación clavícula (>${activeClavLimit}°)! · Crestas: ${pelvicTilt}°`
               : `Clavícula (Lím. ${activeClavLimit}°): ${clavicleTilt}° · Crestas: ${pelvicTilt}°`;
             document.getElementById('kpi-speed').innerHTML = `${instSpeed} <small>°/s</small>`;
           }
 
-          // Dibujo de 2 líneas horizontales (Clavículas y Crestas Ilíacas) + Eje de Tronco
-          drawHorizontalAlignmentLines(leftShoulder, rightShoulder, clavicleTilt, isClavicleCompNow, activeClavLimit, leftHip, rightHip, pelvicTilt, mirror);
+          // Dibujo de líneas horizontales (Clavículas y Crestas Ilíacas) + Eje de Tronco
+          drawHorizontalAlignmentLines(leftShoulder, rightShoulder, clavicleTilt, isClavicleOverLimit, activeClavLimit, leftHip, rightHip, pelvicTilt, mirror);
           drawMidlineAndTrunk(midHip, midShoulder, trunkDeviation, trunkDeviation > TRUNK_LIMIT_DEG, mirror);
 
           const armColor = isLeft ? LEFT_ARM_COLOR : RIGHT_ARM_COLOR;
@@ -2910,7 +2940,7 @@
       canvasCtx.restore();
     }
 
-    function drawHorizontalAlignmentLines(lShoulder, rShoulder, clavTilt, isClavCompNow, activeClavLimit, lHip, rHip, pelvTilt, isMirrored) {
+    function drawHorizontalAlignmentLines(lShoulder, rShoulder, clavTilt, isClavOverNow, activeClavLimit, lHip, rHip, pelvTilt, isMirrored) {
       const w = canvasElement.width;
       const h = canvasElement.height;
 
@@ -2918,7 +2948,7 @@
       const lsx = lShoulder.x * w, lsy = lShoulder.y * h;
       const rsx = rShoulder.x * w, rsy = rShoulder.y * h;
       const midSy = (lsy + rsy) / 2;
-      const clavColor = isClavCompNow ? '#ff5252' : '#38bdf8';
+      const clavColor = isClavOverNow ? '#ff5252' : '#38bdf8';
 
       canvasCtx.save();
       canvasCtx.beginPath();
@@ -2940,7 +2970,7 @@
       drawPoint(lShoulder, clavColor);
       drawPoint(rShoulder, clavColor);
       drawCanvasLabel(
-        isClavCompNow ? `Clavícula: ${clavTilt}° (COMP. >${activeClavLimit}°)` : `Clavícula: ${clavTilt}° (≤${activeClavLimit}°)`,
+        isClavOverNow ? `Clavícula: ${clavTilt}° (COMP. >${activeClavLimit}°)` : `Clavícula: ${clavTilt}° (≤${activeClavLimit}°)`,
         Math.max(lsx, rsx) + 12,
         midSy - 6,
         clavColor,
@@ -3154,6 +3184,8 @@
       sourceMode = 'file';
       videoTrimStart = 0;
       videoTrimEnd = null;
+      baselineClavicleDeg = 0;
+      baselinePelvicDeg = 0;
       updateCamFooterText();
 
       const scrubberPanel = document.getElementById('video-scrubber-panel');
@@ -3276,6 +3308,8 @@
       if (sourceMode === 'file') exitLocalVideoMode();
       stopCameraStream();
       sourceMode = 'webcam';
+      baselineClavicleDeg = 0;
+      baselinePelvicDeg = 0;
       updateCamFooterText();
 
       const btnCam = document.getElementById('btn-cam');
@@ -3404,8 +3438,13 @@
     }
 
     function calibrateNeutral() {
+      baselineClavicleDeg = latestRawClavicleDeg;
+      baselinePelvicDeg = latestRawPelvicDeg;
       document.getElementById('step-row-2').classList.add('active');
-      speak("Calibrando postura neutra, clavículas y crestas ilíacas por tres segundos.");
+      speak("Postura neutra calibrada en cero grados.");
+      if (sourceMode === 'file' && videoElement.paused) {
+        renderSingleVideoFrame();
+      }
     }
 
     function prepareNewRunMetrics() {
@@ -3413,6 +3452,8 @@
       maxTrunkDeviation = 0;
       maxClavicleTilt = 0;
       clavicleCompensatedInRun = false;
+      clavOverLimitStreak = 0;
+      trunkOverLimitStreak = 0;
       maxPelvicTilt = 0;
       maxAngularSpeed = 0;
       timeInPainZone = 0;
@@ -3456,6 +3497,7 @@
       isTesting = false;
       neutralHoldFrames = 0;
       palmHoldFrames = 0;
+      clavOverLimitStreak = 0;
       if (countdownInterval) clearInterval(countdownInterval);
       if (testTimeout) clearTimeout(testTimeout);
 
@@ -3488,6 +3530,7 @@
 
       if (sourceMode === 'file') {
         videoElement.currentTime = videoTrimStart;
+        needAutoBaseline = true;
         runTestExecution();
         videoElement.play();
         return;
@@ -3516,6 +3559,7 @@
           clearInterval(countdownInterval); 
           countEl.style.display = 'none';
           isCountingDown = false;
+          needAutoBaseline = true;
           runTestExecution(); 
         }
       }, 1000);
@@ -3524,6 +3568,7 @@
     function runTestExecution() {
       isTesting = true;
       neutralHoldFrames = 0;
+      clavOverLimitStreak = 0;
       testStartTime = sourceMode === 'file' ? videoTrimStart : performance.now();
       const signalPill = document.getElementById('cam-signal-pill');
       signalPill.innerText = sourceMode === 'file' ? "ANALIZANDO CORTE" : "GRABANDO";
