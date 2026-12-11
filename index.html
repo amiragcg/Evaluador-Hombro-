@@ -900,7 +900,6 @@
          ========================================== -->
     <div id="view-evaluacion" class="view-content">
 
-      <!-- BARRA SUPERIOR CON FLECHA ATRÁS -->
       <div class="back-bar" id="eval-back-bar">
         <button type="button" class="btn-back-example" onclick="returnToExampleEvaluation()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -923,7 +922,6 @@
         </div>
       </div>
 
-      <!-- AVISO DE MODO EJEMPLO -->
       <div class="demo-mode-banner" id="demo-mode-banner">
         <div>
           <span class="demo-badge">Vista de ejemplo</span>
@@ -931,7 +929,6 @@
         </div>
       </div>
 
-      <!-- TARJETA DE PERSONA SELECCIONADA / EJEMPLO -->
       <div class="active-person-banner is-demo-card" id="active-person-banner">
         <div class="person-banner-left">
           <div class="avatar-circle is-demo-avatar" id="active-person-avatar">
@@ -1613,6 +1610,7 @@
     const RIGHT_ARM_COLOR = '#8e5b9f';
     const STORAGE_KEY = 'kinearc_people_db_v1';
     const VALIDATION_STORAGE_KEY = 'kinearc_validation_db_v1';
+    const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
     let peopleDB = [];
     let validationDB = [];
@@ -1864,7 +1862,7 @@
       angleChart.data.datasets[1].data = leftPts || [];
       angleChart.data.datasets[2].data = rAnalysis.peakPoint ? [rAnalysis.peakPoint] : [];
       angleChart.data.datasets[3].data = lAnalysis.peakPoint ? [lAnalysis.peakPoint] : [];
-      angleChart.update();
+      angleChart.update('none');
     }
 
     function enterDemoMode() {
@@ -2488,7 +2486,7 @@
       doc.save(`Reporte_KineArc_${p.lastName}_${p.firstName}.pdf`);
     }
 
-    // PROCESAMIENTO DE POSE Y MANOS
+    // PROCESAMIENTO DE POSE Y MANOS OPTIMIZADO PARA MÓVILES
     const videoElement = document.getElementById('webcam');
     const canvasElement = document.getElementById('output_canvas');
     const canvasCtx = canvasElement.getContext('2d');
@@ -2519,6 +2517,7 @@
     let angleHistory = [];
     let attemptsHistory = [];
     let latestHandResults = null;
+    let chartRenderCounter = 0;
 
     let rightArmData = { points: [], maxRom: null, painTime: null, maxTrunk: null };
     let leftArmData = { points: [], maxRom: null, painTime: null, maxTrunk: null };
@@ -2635,11 +2634,21 @@
     }
 
     const hands = new Hands({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}` });
-    hands.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: 0.65, minTrackingConfidence: 0.55 });
+    hands.setOptions({
+      maxNumHands: 1,
+      modelComplexity: 0,
+      minDetectionConfidence: 0.65,
+      minTrackingConfidence: 0.55
+    });
     hands.onResults((res) => { latestHandResults = res; });
 
     const pose = new Pose({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}` });
-    pose.setOptions({ modelComplexity: 1, smoothLandmarks: true, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+    pose.setOptions({
+      modelComplexity: isMobileDevice ? 0 : 1,
+      smoothLandmarks: true,
+      minDetectionConfidence: 0.5,
+      minTrackingConfidence: 0.5
+    });
     pose.onResults(onResults);
 
     function shouldMirrorCanvas() {
@@ -2647,7 +2656,6 @@
     }
 
     function onResults(results) {
-      // Ajustar resolución interna del canvas exactamente al video/cámara para eliminar bordes negros
       if (results.image && results.image.width && results.image.height) {
         if (canvasElement.width !== results.image.width || canvasElement.height !== results.image.height) {
           canvasElement.width = results.image.width;
@@ -2728,9 +2736,9 @@
 
             if (nonEvalPalmDetected) {
               palmHoldFrames++;
-              document.getElementById('cam-signal-pill').innerText = `PALMA (${Math.min(100, Math.round((palmHoldFrames/14)*100))}%)`;
+              document.getElementById('cam-signal-pill').innerText = `PALMA (${Math.min(100, Math.round((palmHoldFrames/10)*100))}%)`;
               document.getElementById('cam-signal-pill').classList.add('gesture-ready');
-              if (palmHoldFrames >= 14) {
+              if (palmHoldFrames >= 10) {
                 palmHoldFrames = 0;
                 startGuidedTest();
               }
@@ -2750,7 +2758,7 @@
             if (trunkDeviation > maxTrunkDeviation) maxTrunkDeviation = trunkDeviation;
             if (instSpeed > maxAngularSpeed) maxAngularSpeed = instSpeed;
             if (currentAngle >= 60 && currentAngle <= 120) {
-              timeInPainZone += 1 / (frameTimestamps.length || 30);
+              timeInPainZone += 1 / (frameTimestamps.length || 24);
             }
             updateChartWithTime(elapsedSec, currentAngle);
 
@@ -2774,7 +2782,7 @@
               if (bothArmsDown && rightHandAtSide && leftHandAtSide) {
                 neutralHoldFrames++;
                 document.getElementById('cam-signal-pill').innerText = "DETENIENDO...";
-                if (neutralHoldFrames >= 16) {
+                if (neutralHoldFrames >= 12) {
                   neutralHoldFrames = 0;
                   finishTestExecution();
                 }
@@ -2900,9 +2908,12 @@
       const pts = angleChart.data.datasets[datasetIndex].data;
       pts.push({ x: sec, y: angle });
 
-      const analysis = analyzeConcentricEccentric(pts);
-      angleChart.data.datasets[peakDatasetIndex].data = analysis.peakPoint ? [analysis.peakPoint] : [];
-      angleChart.update();
+      chartRenderCounter++;
+      if (chartRenderCounter % 4 === 0) {
+        const analysis = analyzeConcentricEccentric(pts);
+        angleChart.data.datasets[peakDatasetIndex].data = analysis.peakPoint ? [analysis.peakPoint] : [];
+        angleChart.update('none');
+      }
     }
 
     // =========================================================
@@ -3010,18 +3021,28 @@
 
       videoElement.onplay = () => {
         updateScrubberUI();
-        const processVideoLoop = async () => {
-          if (!videoElement.paused && !videoElement.ended && sourceMode === 'file') {
+        let lastVidProcess = 0;
+        let isVidBusy = false;
+        const vidInterval = isMobileDevice ? 42 : 33;
+
+        const processVideoLoop = async (now) => {
+          if (videoElement.paused || videoElement.ended || sourceMode !== 'file') return;
+          videoLoopFrameId = requestAnimationFrame(processVideoLoop);
+
+          if (isVidBusy || (now - lastVidProcess) < vidInterval) return;
+          isVidBusy = true;
+          lastVidProcess = now;
+
+          try {
             await pose.send({ image: videoElement });
             updateScrubberUI();
 
-            // Si estamos evaluando un tramo recortado y llegamos al punto OUT, detener y guardar automáticamente
             if (isTesting && videoTrimEnd !== null && videoElement.currentTime >= videoTrimEnd) {
               videoElement.pause();
               finishTestExecution();
-              return;
             }
-            videoLoopFrameId = requestAnimationFrame(processVideoLoop);
+          } finally {
+            isVidBusy = false;
           }
         };
         videoLoopFrameId = requestAnimationFrame(processVideoLoop);
@@ -3095,8 +3116,9 @@
         const constraints = {
           video: {
             facingMode: { ideal: cameraFacingMode },
-            width: { ideal: 640 },
-            height: { ideal: 480 }
+            width: { ideal: isMobileDevice ? 480 : 640 },
+            height: { ideal: isMobileDevice ? 360 : 480 },
+            frameRate: { ideal: 30, max: 30 }
           },
           audio: false
         };
@@ -3111,13 +3133,28 @@
         document.getElementById('btn-rec').disabled = false;
         document.getElementById('step-row-1').classList.add('active');
 
-        const loop = async () => {
+        let lastProcessTime = 0;
+        let isProcessingFrame = false;
+        const targetIntervalMs = isMobileDevice ? 42 : 33; // ~24 FPS en celular, 30 FPS en PC
+
+        const loop = async (now) => {
           if (!isCameraActive || sourceMode !== 'webcam') return;
-          if (videoElement.readyState >= 2) {
-            if (isHandSensorEnabled) await hands.send({ image: videoElement });
-            await pose.send({ image: videoElement });
-          }
           cameraAnimationFrameId = requestAnimationFrame(loop);
+
+          if (isProcessingFrame || (now - lastProcessTime) < targetIntervalMs) return;
+          if (videoElement.readyState < 2) return;
+
+          isProcessingFrame = true;
+          lastProcessTime = now;
+
+          try {
+            if (isHandSensorEnabled && !isTesting && !isCountingDown) {
+              await hands.send({ image: videoElement });
+            }
+            await pose.send({ image: videoElement });
+          } finally {
+            isProcessingFrame = false;
+          }
         };
         cameraAnimationFrameId = requestAnimationFrame(loop);
       } catch (err) {
@@ -3182,6 +3219,7 @@
       maxTrunkDeviation = 0;
       maxAngularSpeed = 0;
       timeInPainZone = 0;
+      chartRenderCounter = 0;
 
       document.getElementById('kpi-state-badge').style.display = 'none';
       document.querySelectorAll('.kpi-box').forEach(b => b.classList.remove('locked'));
@@ -3196,7 +3234,7 @@
       const peakDatasetIndex = selectedSide === 'right' ? 2 : 3;
       angleChart.data.datasets[datasetIndex].data = [];
       angleChart.data.datasets[peakDatasetIndex].data = [];
-      angleChart.update();
+      angleChart.update('none');
     }
 
     function handleTestButton() {
@@ -3248,7 +3286,6 @@
       document.getElementById('step-row-2').classList.add('active');
       document.getElementById('step-row-3').classList.add('active');
 
-      // En modo video local salta al punto IN recortado e inicia inmediatamente
       if (sourceMode === 'file') {
         videoElement.currentTime = videoTrimStart;
         runTestExecution();
@@ -3442,4 +3479,4 @@
     loadValidationDB();
   </script>
 </body>
-</html>
+  </html>
