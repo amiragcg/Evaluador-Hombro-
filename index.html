@@ -807,7 +807,7 @@
           </div>
           <h1 class="hero-title">Somos <span>KineArc</span>.</h1>
           <p class="hero-desc">
-            Una aplicación web diseñada para evaluar objetivamente la cinemática de <strong>abducción de hombro en plano frontal</strong> en tiempo real mediante visión computacional. Permite medir el rango de movimiento (ROM), diferenciar la <strong>fase concéntrica (subida) vs. excéntrica (bajada)</strong> en el arco doloroso (60°–120°), y detectar compensaciones de tronco, elevación clavicular temprana (&lt; 60°) y basculación de crestas ilíacas.
+            Una aplicación web diseñada para evaluar objetivamente la cinemática de <strong>abducción de hombro en plano frontal</strong> en tiempo real mediante visión computacional. Permite medir el rango de movimiento (ROM), diferenciar la <strong>fase concéntrica (subida) vs. excéntrica (bajada)</strong> en el arco doloroso (60°–120°), y detectar compensaciones de tronco, elevación clavicular (&gt; 5° antes de 60° / &gt; 15° desde 60°) y basculación de crestas ilíacas.
           </p>
           <div class="hero-team-note">
             <strong>Proyecto académico y clínico:</strong> Desarrollada por <strong>estudiantes de Kinesiología de segundo año de la Universidad de Chile</strong>, integrando fundamentos de biomecánica articular y visión computacional para acercar herramientas cuantitativas de evaluación funcional a la práctica clínica.
@@ -849,8 +849,8 @@
               </svg>
             </div>
             <div>
-              <strong style="font-size: 0.9rem; display: block;">Clavícula (&lt; 60°), Tronco y Crestas Ilíacas</strong>
-              <span style="font-size: 0.76rem; color: var(--text-muted);">Detecta elevación clavicular precoz antes de los 60° de abducción e inclinación de tronco o pelvis (&gt; 5°).</span>
+              <strong style="font-size: 0.9rem; display: block;">Clavícula (5° / 15°), Tronco y Crestas Ilíacas</strong>
+              <span style="font-size: 0.76rem; color: var(--text-muted);">Antes de 60° tolera 5° en clavícula; al llegar a 60° cuenta 15° como normales y marca compensación al superarlos.</span>
             </div>
           </div>
 
@@ -916,7 +916,7 @@
         <div>
           <div class="page-kicker">EVALUACIÓN CINEMÁTICA EN PLANO FRONTAL</div>
           <h1 class="page-title">Abducción de hombro<span>.</span></h1>
-          <p class="page-subtitle">Mide el arco doloroso (60°–120°), separa subida concéntrica vs. bajada excéntrica y evalúa clavículas (&lt; 60°), crestas ilíacas y tronco.</p>
+          <p class="page-subtitle">Mide el arco doloroso (60°–120°), separa subida concéntrica vs. bajada excéntrica y evalúa clavículas (5° antes de 60° / 15° desde 60°), crestas ilíacas y tronco.</p>
         </div>
         <div class="page-actions">
           <button class="btn-primary" style="padding: 11px 18px; font-size: 0.86rem;" onclick="openNewEvaluationModal()">+ Nueva evaluación</button>
@@ -988,8 +988,8 @@
               <span>Compensación (Tronco / Clavícula)</span>
             </div>
           </div>
-          <div class="kpi-box-val" id="kpi-trunk-angle" style="font-size: 1.25rem;">Tr: 3° · Cl: 2°</div>
-          <div class="kpi-box-foot" id="kpi-comp-status">Clavícula &lt;60°: 2° (Normal) · Crestas: 1°</div>
+          <div class="kpi-box-val" id="kpi-trunk-angle" style="font-size: 1.25rem;">Tr: 3° · Cl: 9°</div>
+          <div class="kpi-box-foot" id="kpi-comp-status">Clavícula: 9° (Normal ≤15° desde 60°) · Crestas: 1°</div>
         </div>
 
         <div class="kpi-box" id="card-kpi-speed">
@@ -1011,7 +1011,7 @@
           <div class="card-header-flex">
             <div>
               <div class="card-h3">Captura de movimiento</div>
-              <div class="card-sub">Plano Frontal · Clavícula (&lt;60°), Crestas ilíacas y Tronco (&gt; 5°)</div>
+              <div class="card-sub">Plano Frontal · Clavícula (5° &lt;60° / 15° ≥60°), Crestas y Tronco (&gt; 5°)</div>
             </div>
             <span class="plane-fixed-pill">Plano Frontal</span>
           </div>
@@ -1105,7 +1105,7 @@
 
           <div class="audio-prompt-box">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-            <span><strong>Regla de clavícula (&lt; 60°):</strong> Si la línea de clavículas se inclina &gt; 5° antes de los 60° de abducción, se marca como compensación escapular temprana junto al tronco.</span>
+            <span><strong>Umbral dinámico de clavícula:</strong> Antes de los 60° de abducción tolera hasta <strong>5°</strong>; al llegar a <strong>60°</strong> cuenta hasta <strong>15°</strong> como movimiento clavicular normal y desde allí marca en rojo como compensación.</span>
           </div>
         </div>
 
@@ -1229,7 +1229,7 @@
                     <th>ROM Máx</th>
                     <th>Arco (Sub / Baj)</th>
                     <th>Vel. Bajada</th>
-                    <th>Tronco / Clavícula (&lt;60°)</th>
+                    <th>Tronco / Clavícula</th>
                     <th style="width: 36px;"></th>
                   </tr>
                 </thead>
@@ -1421,7 +1421,7 @@
                   <td id="comp-time-diff">— s</td>
                 </tr>
                 <tr>
-                  <td><strong>Tronco / Clavícula (&lt; 60°)</strong></td>
+                  <td><strong>Tronco / Clavícula</strong></td>
                   <td id="comp-trunk-right">— °</td>
                   <td id="comp-trunk-left">— °</td>
                   <td id="comp-trunk-status">—</td>
@@ -1448,7 +1448,7 @@
           </div>
           <div class="form-group">
             <label>Observaciones clínicas</label>
-            <textarea id="input-obs" rows="4" placeholder="Estrategia observada, tolerancia, elevación clavicular temprana (<60°) o compensación de tronco..." oninput="syncPatientData()"></textarea>
+            <textarea id="input-obs" rows="4" placeholder="Estrategia observada, tolerancia, elevación clavicular o compensación de tronco..." oninput="syncPatientData()"></textarea>
           </div>
           <button class="btn-primary" onclick="downloadRealPDF()" style="width: 100%; padding: 12px;">Descargar reporte PDF (Seleccionados)</button>
           <button class="btn-outline" onclick="exportCSV()" style="width: 100%;">Descargar señales CSV (Seleccionados)</button>
@@ -1474,7 +1474,7 @@
 
       <div class="detail-grid-2">
         <div class="card"><strong style="color: var(--primary);">01 · Fase Concéntrica vs. Excéntrica</strong><p style="font-size: 0.85rem; color: var(--text-muted);">El punto más alto de la curva marca la transición entre la elevación (concéntrico) y el descenso (excéntrico). En disquinesia escapular o pinzamiento subacromial, el descenso suele mostrar pérdida de control motor o aceleración brusca en el arco 60°–120°.</p></div>
-        <div class="card"><strong style="color: var(--primary);">02 · Elevación Clavicular Temprana (&lt; 60°)</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Durante los primeros 60° de abducción (fase de asentamiento escapular), la clavícula no debe inclinarse más de 5°. Si supera los 5° antes de llegar a los 60°, se clasifica como compensación escapular precoz (shrug sign) y se registran los grados exactos.</p></div>
+        <div class="card"><strong style="color: var(--primary);">02 · Umbral de Clavícula por Fases (5° vs 15°)</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Antes de los 60° de abducción (fase de asentamiento escapular), la clavícula no debe inclinarse más de 5°. A partir de los 60° de abducción, se consideran normales hasta 15° de elevación clavicular fisiológica; solo al superar los 15° se marca en rojo como compensación.</p></div>
         <div class="card"><strong style="color: var(--primary);">03 · Crestas Ilíacas y Tronco (&gt; 5°)</strong><p style="font-size: 0.85rem; color: var(--text-muted);">La línea horizontal inferior sobre las crestas ilíacas verifica la estabilidad pélvica, mientras el eje vertical central detecta inclinación lateral de tronco superior a 5°.</p></div>
         <div class="card"><strong style="color: var(--primary);">04 · Recorte de Fragmento en Video</strong><p style="font-size: 0.85rem; color: var(--text-muted);">Al cargar un video local, usa la barra deslizadora y los botones "✂ Inicio [IN]" y "✂ Fin [OUT]" para aislar exactamente la repetición de abducción.</p></div>
       </div>
@@ -1604,8 +1604,9 @@
 
   <script>
     const TRUNK_LIMIT_DEG = 5;
-    const CLAVICLE_LIMIT_DEG = 5;
-    const CLAVICLE_EARLY_ANGLE_LIMIT = 60;
+    const CLAVICLE_EARLY_LIMIT_DEG = 5;   // Antes de 60° de abducción
+    const CLAVICLE_LATE_LIMIT_DEG = 15;   // Desde 60° de abducción en adelante
+    const CLAVICLE_PHASE_ANGLE = 60;
     const LEFT_ARM_COLOR = '#3282f6';
     const RIGHT_ARM_COLOR = '#8e5b9f';
     const STORAGE_KEY = 'kinearc_people_db_v1';
@@ -1638,7 +1639,7 @@
         id: 1, side: 'Derecho', maxAngle: 142, painTime: '2.1',
         concPainTime: '1.1', eccPainTime: '1.0',
         concMaxSpeed: 32, eccMaxSpeed: 34,
-        maxTrunk: 3, maxClavicle: 2, maxClavicleBelow60: 2, clavicleEarlyComp: false,
+        maxTrunk: 3, maxClavicle: 9, maxClavicleBelow60: 2, maxClavicleAbove60: 9, clavicleComp: false,
         maxPelvis: 1, maxSpeed: 34, comp: 'No',
         points: DEMO_RIGHT_POINTS, selected: true, isDemo: true
       },
@@ -1646,13 +1647,20 @@
         id: 2, side: 'Izquierdo', maxAngle: 154, painTime: '1.8',
         concPainTime: '0.9', eccPainTime: '0.9',
         concMaxSpeed: 36, eccMaxSpeed: 38,
-        maxTrunk: 2, maxClavicle: 1, maxClavicleBelow60: 1, clavicleEarlyComp: false,
+        maxTrunk: 2, maxClavicle: 11, maxClavicleBelow60: 1, maxClavicleAbove60: 11, clavicleComp: false,
         maxPelvis: 1, maxSpeed: 38, comp: 'No',
         points: DEMO_LEFT_POINTS, selected: true, isDemo: true
       }
     ];
 
     document.getElementById('strip-date').innerText = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    function isClavicleCompensatedAt(abductionDeg, clavTiltDeg) {
+      if (abductionDeg < CLAVICLE_PHASE_ANGLE) {
+        return clavTiltDeg > CLAVICLE_EARLY_LIMIT_DEG;
+      }
+      return clavTiltDeg > CLAVICLE_LATE_LIMIT_DEG;
+    }
 
     function syncHandSensorButtonUI() {
       const btn = document.getElementById('btn-toggle-hand-sensor');
@@ -1875,8 +1883,8 @@
     function enterDemoMode() {
       activePersonId = null;
       attemptsHistory = JSON.parse(JSON.stringify(DEMO_ATTEMPTS));
-      rightArmData = { points: DEMO_RIGHT_POINTS, maxRom: 142, painTime: 2.1, maxTrunk: 3, maxClavicleBelow60: 2, clavicleEarlyComp: false };
-      leftArmData = { points: DEMO_LEFT_POINTS, maxRom: 154, painTime: 1.8, maxTrunk: 2, maxClavicleBelow60: 1, clavicleEarlyComp: false };
+      rightArmData = { points: DEMO_RIGHT_POINTS, maxRom: 142, painTime: 2.1, maxTrunk: 3, maxClavicle: 9, clavicleComp: false };
+      leftArmData = { points: DEMO_LEFT_POINTS, maxRom: 154, painTime: 1.8, maxTrunk: 2, maxClavicle: 11, clavicleComp: false };
 
       document.getElementById('eval-capture-workspace').style.display = 'none';
       document.getElementById('eval-safety-banner').style.display = 'none';
@@ -1971,8 +1979,8 @@
         position: position || 'Sin especificar',
         photo: tempPhotoBase64,
         attempts: [],
-        rightArm: { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicleBelow60: null, clavicleEarlyComp: false },
-        leftArm: { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicleBelow60: null, clavicleEarlyComp: false },
+        rightArm: { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicle: null, clavicleComp: false },
+        leftArm: { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicle: null, clavicleComp: false },
         obs: ''
       };
 
@@ -2003,8 +2011,8 @@
         position: position || 'Sin especificar',
         photo: null,
         attempts: [],
-        rightArm: { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicleBelow60: null, clavicleEarlyComp: false },
-        leftArm: { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicleBelow60: null, clavicleEarlyComp: false },
+        rightArm: { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicle: null, clavicleComp: false },
+        leftArm: { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicle: null, clavicleComp: false },
         obs: ''
       };
 
@@ -2072,16 +2080,16 @@
 
       attemptsHistory = (p.attempts || []).map(a => {
         const phases = analyzeConcentricEccentric(a.points || []);
-        const maxClav60 = a.maxClavicleBelow60 !== undefined ? a.maxClavicleBelow60 : (a.maxClavicle || 0);
+        const maxClav = a.maxClavicle !== undefined ? a.maxClavicle : 0;
+        const clavComp = a.clavicleComp !== undefined ? a.clavicleComp : (maxClav > CLAVICLE_LATE_LIMIT_DEG);
         return {
           ...a,
           concPainTime: a.concPainTime !== undefined ? a.concPainTime : phases.concPainTime.toFixed(1),
           eccPainTime: a.eccPainTime !== undefined ? a.eccPainTime : phases.eccPainTime.toFixed(1),
           concMaxSpeed: a.concMaxSpeed !== undefined ? a.concMaxSpeed : phases.concMaxSpeed,
           eccMaxSpeed: a.eccMaxSpeed !== undefined ? a.eccMaxSpeed : phases.eccMaxSpeed,
-          maxClavicle: a.maxClavicle !== undefined ? a.maxClavicle : 0,
-          maxClavicleBelow60: maxClav60,
-          clavicleEarlyComp: a.clavicleEarlyComp !== undefined ? a.clavicleEarlyComp : (maxClav60 > CLAVICLE_LIMIT_DEG),
+          maxClavicle: maxClav,
+          clavicleComp: clavComp,
           maxPelvis: a.maxPelvis !== undefined ? a.maxPelvis : 0,
           selected: a.selected !== undefined ? a.selected : true
         };
@@ -2116,7 +2124,8 @@
     }
 
     function lockKpisFromAttempt(attempt) {
-      const clav60 = attempt.maxClavicleBelow60 !== undefined ? attempt.maxClavicleBelow60 : (attempt.maxClavicle || 0);
+      const maxClav = attempt.maxClavicle !== undefined ? attempt.maxClavicle : 0;
+      const clavComp = attempt.clavicleComp !== undefined ? attempt.clavicleComp : (maxClav > CLAVICLE_LATE_LIMIT_DEG);
       lockedKpiState = {
         sideLabel: attempt.side === 'Izquierdo' ? 'Hombro izquierdo' : 'Hombro derecho',
         maxRom: attempt.maxAngle,
@@ -2126,8 +2135,8 @@
         concMaxSpeed: attempt.concMaxSpeed || 0,
         eccMaxSpeed: attempt.eccMaxSpeed || 0,
         maxTrunk: attempt.maxTrunk,
-        maxClavicleBelow60: clav60,
-        clavicleEarlyComp: clav60 > CLAVICLE_LIMIT_DEG,
+        maxClavicle: maxClav,
+        clavicleComp: clavComp,
         maxPelvis: attempt.maxPelvis || 0,
         maxSpeed: attempt.maxSpeed || 0
       };
@@ -2145,15 +2154,15 @@
 
       const trunkValEl = document.getElementById('kpi-trunk-angle');
       const compStatusEl = document.getElementById('kpi-comp-status');
-      trunkValEl.innerHTML = `Tr: ${lockedKpiState.maxTrunk}° · Cl: ${lockedKpiState.maxClavicleBelow60}°`;
-      if (lockedKpiState.clavicleEarlyComp || lockedKpiState.maxTrunk > TRUNK_LIMIT_DEG) {
+      trunkValEl.innerHTML = `Tr: ${lockedKpiState.maxTrunk}° · Cl: ${lockedKpiState.maxClavicle}°`;
+      if (lockedKpiState.clavicleComp || lockedKpiState.maxTrunk > TRUNK_LIMIT_DEG) {
         trunkValEl.style.color = 'var(--danger)';
-        compStatusEl.innerText = lockedKpiState.clavicleEarlyComp
-          ? `¡Compensación clavícula <60° (${lockedKpiState.maxClavicleBelow60}°)! · Crestas: ${lockedKpiState.maxPelvis}°`
+        compStatusEl.innerText = lockedKpiState.clavicleComp
+          ? `¡Compensación clavícula (${lockedKpiState.maxClavicle}°)! · Crestas: ${lockedKpiState.maxPelvis}°`
           : `¡Compensación tronco (>${TRUNK_LIMIT_DEG}°)! · Crestas: ${lockedKpiState.maxPelvis}°`;
       } else {
         trunkValEl.style.color = 'var(--text)';
-        compStatusEl.innerText = `Clavícula <60°: ${lockedKpiState.maxClavicleBelow60}° (Normal) · Crestas: ${lockedKpiState.maxPelvis}°`;
+        compStatusEl.innerText = `Clavícula: ${lockedKpiState.maxClavicle}° (Normal) · Crestas: ${lockedKpiState.maxPelvis}°`;
       }
 
       document.getElementById('kpi-speed').innerHTML = `${lockedKpiState.maxSpeed} <small>°/s</small>`;
@@ -2182,7 +2191,7 @@
       const trunkValEl = document.getElementById('kpi-trunk-angle');
       trunkValEl.style.color = 'var(--text)';
       trunkValEl.innerHTML = 'Tr: — · Cl: —';
-      document.getElementById('kpi-comp-status').innerText = `Clavícula <60°: — · Crestas: —`;
+      document.getElementById('kpi-comp-status').innerText = `Clavícula (5° <60° / 15° ≥60°) · Crestas: —`;
       document.getElementById('kpi-speed').innerHTML = '— <small>°/s</small>';
     }
 
@@ -2202,10 +2211,10 @@
             maxRom: lastRight.maxAngle,
             painTime: parseFloat(lastRight.painTime),
             maxTrunk: lastRight.maxTrunk,
-            maxClavicleBelow60: lastRight.maxClavicleBelow60 !== undefined ? lastRight.maxClavicleBelow60 : (lastRight.maxClavicle || 0),
-            clavicleEarlyComp: lastRight.clavicleEarlyComp || false
+            maxClavicle: lastRight.maxClavicle || 0,
+            clavicleComp: lastRight.clavicleComp || false
           }
-        : { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicleBelow60: null, clavicleEarlyComp: false };
+        : { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicle: null, clavicleComp: false };
 
       leftArmData = lastLeft
         ? {
@@ -2213,10 +2222,10 @@
             maxRom: lastLeft.maxAngle,
             painTime: parseFloat(lastLeft.painTime),
             maxTrunk: lastLeft.maxTrunk,
-            maxClavicleBelow60: lastLeft.maxClavicleBelow60 !== undefined ? lastLeft.maxClavicleBelow60 : (lastLeft.maxClavicle || 0),
-            clavicleEarlyComp: lastLeft.clavicleEarlyComp || false
+            maxClavicle: lastLeft.maxClavicle || 0,
+            clavicleComp: lastLeft.clavicleComp || false
           }
-        : { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicleBelow60: null, clavicleEarlyComp: false };
+        : { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicle: null, clavicleComp: false };
 
       if (p) {
         p.rightArm = rightArmData;
@@ -2479,7 +2488,7 @@
       doc.text(document.getElementById('comp-time-left').innerText, 124, 97);
       doc.text(document.getElementById('comp-time-diff').innerText, 164, 97);
 
-      doc.text("Tronco / Clavícula (<60°)", 16, 104);
+      doc.text("Tronco / Clavícula", 16, 104);
       doc.text(document.getElementById('comp-trunk-right').innerText, 82, 104);
       doc.text(document.getElementById('comp-trunk-left').innerText, 124, 104);
       doc.text(document.getElementById('comp-trunk-status').innerText, 164, 104);
@@ -2503,8 +2512,7 @@
         y += 7;
       } else {
         selectedAttempts.forEach(a => {
-          const clav60 = a.maxClavicleBelow60 !== undefined ? a.maxClavicleBelow60 : (a.maxClavicle || 0);
-          doc.text(`Intento ${a.id} (${a.side}): ROM ${a.maxAngle}° | Arco Sub: ${a.concPainTime || 0}s / Baj: ${a.eccPainTime || 0}s | Tronco: ${a.maxTrunk}° | Clavícula <60°: ${clav60}° | Crestas: ${a.maxPelvis || 0}°`, 14, y);
+          doc.text(`Intento ${a.id} (${a.side}): ROM ${a.maxAngle}° | Arco Sub: ${a.concPainTime || 0}s / Baj: ${a.eccPainTime || 0}s | Tronco: ${a.maxTrunk}° | Clavícula: ${a.maxClavicle || 0}° | Crestas: ${a.maxPelvis || 0}°`, 14, y);
           y += 6;
         });
       }
@@ -2522,7 +2530,7 @@
     }
 
     // =========================================================
-    // PROCESAMIENTO DE POSE CON CLAVÍCULA (< 60°), CRESTAS Y TRONCO
+    // PROCESAMIENTO DE POSE CON CLAVÍCULA (5° <60° / 15° ≥60°)
     // =========================================================
     const videoElement = document.getElementById('webcam');
     const canvasElement = document.getElementById('output_canvas');
@@ -2549,8 +2557,7 @@
     let maxAngle = 0;
     let maxTrunkDeviation = 0;
     let maxClavicleTilt = 0;
-    let maxClavicleTiltBelow60 = 0;
-    let clavicleEarlyCompensated = false;
+    let clavicleCompensatedInRun = false;
     let maxPelvicTilt = 0;
     let maxAngularSpeed = 0;
     let timeInPainZone = 0;
@@ -2560,8 +2567,8 @@
     let latestHandResults = null;
     let chartRenderCounter = 0;
 
-    let rightArmData = { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicleBelow60: null, clavicleEarlyComp: false };
-    let leftArmData = { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicleBelow60: null, clavicleEarlyComp: false };
+    let rightArmData = { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicle: null, clavicleComp: false };
+    let leftArmData = { points: [], maxRom: null, painTime: null, maxTrunk: null, maxClavicle: null, clavicleComp: false };
 
     const ctxChart = document.getElementById('angleChart').getContext('2d');
     const painZoneAndPhasePlugin = {
@@ -2643,7 +2650,8 @@
       speak(
         "Protocolo de evaluación en plano frontal en KineArc. " +
         "Ubícate de frente a la cámara. " +
-        "Realiza la elevación lateral lenta del brazo evitando elevar la clavícula antes de los sesenta grados y sin inclinar el tronco ni las caderas más de cinco grados. " +
+        "Realiza la elevación lateral lenta del brazo sin inclinar el tronco ni las caderas más de cinco grados. " +
+        "La clavícula tolera cinco grados antes de los sesenta grados de abducción, y quince grados a partir de los sesenta grados. " +
         "Para detener y guardar la evaluación, desciende ambos brazos pegados al cuerpo o presiona detener."
       );
     }
@@ -2762,8 +2770,9 @@
           const clavicleTilt = calculateHorizontalTiltDeg(leftShoulder, rightShoulder, canvasElement.width, canvasElement.height);
           const pelvicTilt = calculateHorizontalTiltDeg(leftHip, rightHip, canvasElement.width, canvasElement.height);
 
-          // Regla clínica: elevación de clavícula > 5° ANTES de llegar a los 60° de abducción
-          const isClavicleCompNow = currentAngle < CLAVICLE_EARLY_ANGLE_LIMIT && clavicleTilt > CLAVICLE_LIMIT_DEG;
+          // Regla dinámica: < 60° tolera 5°; ≥ 60° tolera 15° como normales y recién ahí marca en rojo
+          const activeClavLimit = currentAngle < CLAVICLE_PHASE_ANGLE ? CLAVICLE_EARLY_LIMIT_DEG : CLAVICLE_LATE_LIMIT_DEG;
+          const isClavicleCompNow = isClavicleCompensatedAt(currentAngle, clavicleTilt);
 
           let instSpeed = 0;
           angleHistory.push({ t: now, a: currentAngle });
@@ -2811,16 +2820,7 @@
             if (currentAngle > maxAngle) maxAngle = currentAngle;
             if (trunkDeviation > maxTrunkDeviation) maxTrunkDeviation = trunkDeviation;
             if (clavicleTilt > maxClavicleTilt) maxClavicleTilt = clavicleTilt;
-
-            // Registrar los grados máximos de elevación clavicular ocurridos antes de los 60° de abducción
-            if (currentAngle < CLAVICLE_EARLY_ANGLE_LIMIT) {
-              if (clavicleTilt > maxClavicleTiltBelow60) {
-                maxClavicleTiltBelow60 = clavicleTilt;
-              }
-              if (clavicleTilt > CLAVICLE_LIMIT_DEG) {
-                clavicleEarlyCompensated = true;
-              }
-            }
+            if (isClavicleCompNow) clavicleCompensatedInRun = true;
 
             if (pelvicTilt > maxPelvicTilt) maxPelvicTilt = pelvicTilt;
             if (instSpeed > maxAngularSpeed) maxAngularSpeed = instSpeed;
@@ -2836,15 +2836,15 @@
               : 'Fase actual: Excéntrica (Bajada)';
 
             const trunkValEl = document.getElementById('kpi-trunk-angle');
-            trunkValEl.innerHTML = `Tr: ${maxTrunkDeviation}° · Cl: ${maxClavicleTiltBelow60}°`;
-            if (clavicleEarlyCompensated || maxTrunkDeviation > TRUNK_LIMIT_DEG) {
+            trunkValEl.innerHTML = `Tr: ${maxTrunkDeviation}° · Cl: ${maxClavicleTilt}°`;
+            if (clavicleCompensatedInRun || maxTrunkDeviation > TRUNK_LIMIT_DEG) {
               trunkValEl.style.color = 'var(--danger)';
-              document.getElementById('kpi-comp-status').innerText = clavicleEarlyCompensated
-                ? `¡Compensación clavícula <60° (${maxClavicleTiltBelow60}°)! · Crestas: ${maxPelvicTilt}°`
+              document.getElementById('kpi-comp-status').innerText = clavicleCompensatedInRun
+                ? `¡Compensación clavícula (>${activeClavLimit}°)! · Crestas: ${maxPelvicTilt}°`
                 : `¡Compensación tronco (>${TRUNK_LIMIT_DEG}°)! · Crestas: ${maxPelvicTilt}°`;
             } else {
               trunkValEl.style.color = 'var(--text)';
-              document.getElementById('kpi-comp-status').innerText = `Clavícula <60°: ${maxClavicleTiltBelow60}° · Crestas: ${maxPelvicTilt}°`;
+              document.getElementById('kpi-comp-status').innerText = `Clavícula (Lím. ${activeClavLimit}°): ${maxClavicleTilt}° · Crestas: ${maxPelvicTilt}°`;
             }
 
             document.getElementById('kpi-speed').innerHTML = `${instSpeed} <small>°/s</small>`;
@@ -2874,13 +2874,13 @@
             trunkValEl.innerHTML = `Tr: ${trunkDeviation}° · Cl: ${clavicleTilt}°`;
             trunkValEl.style.color = (isClavicleCompNow || trunkDeviation > TRUNK_LIMIT_DEG) ? 'var(--danger)' : 'var(--text)';
             document.getElementById('kpi-comp-status').innerText = isClavicleCompNow
-              ? `¡Compensación clavícula <60° (${clavicleTilt}°)! · Crestas: ${pelvicTilt}°`
-              : `Clavícula (${currentAngle < 60 ? '<60°' : '≥60°'}): ${clavicleTilt}° · Crestas: ${pelvicTilt}°`;
+              ? `¡Compensación clavícula (>${activeClavLimit}°)! · Crestas: ${pelvicTilt}°`
+              : `Clavícula (Lím. ${activeClavLimit}°): ${clavicleTilt}° · Crestas: ${pelvicTilt}°`;
             document.getElementById('kpi-speed').innerHTML = `${instSpeed} <small>°/s</small>`;
           }
 
           // Dibujo de 2 líneas horizontales (Clavículas y Crestas Ilíacas) + Eje de Tronco
-          drawHorizontalAlignmentLines(leftShoulder, rightShoulder, clavicleTilt, isClavicleCompNow, leftHip, rightHip, pelvicTilt, mirror);
+          drawHorizontalAlignmentLines(leftShoulder, rightShoulder, clavicleTilt, isClavicleCompNow, activeClavLimit, leftHip, rightHip, pelvicTilt, mirror);
           drawMidlineAndTrunk(midHip, midShoulder, trunkDeviation, trunkDeviation > TRUNK_LIMIT_DEG, mirror);
 
           const armColor = isLeft ? LEFT_ARM_COLOR : RIGHT_ARM_COLOR;
@@ -2910,7 +2910,7 @@
       canvasCtx.restore();
     }
 
-    function drawHorizontalAlignmentLines(lShoulder, rShoulder, clavTilt, isClavCompEarly, lHip, rHip, pelvTilt, isMirrored) {
+    function drawHorizontalAlignmentLines(lShoulder, rShoulder, clavTilt, isClavCompNow, activeClavLimit, lHip, rHip, pelvTilt, isMirrored) {
       const w = canvasElement.width;
       const h = canvasElement.height;
 
@@ -2918,7 +2918,7 @@
       const lsx = lShoulder.x * w, lsy = lShoulder.y * h;
       const rsx = rShoulder.x * w, rsy = rShoulder.y * h;
       const midSy = (lsy + rsy) / 2;
-      const clavColor = isClavCompEarly ? '#ff5252' : '#38bdf8';
+      const clavColor = isClavCompNow ? '#ff5252' : '#38bdf8';
 
       canvasCtx.save();
       canvasCtx.beginPath();
@@ -2940,7 +2940,7 @@
       drawPoint(lShoulder, clavColor);
       drawPoint(rShoulder, clavColor);
       drawCanvasLabel(
-        isClavCompEarly ? `Clavícula: ${clavTilt}° (COMP. <60°)` : `Clavícula: ${clavTilt}°`,
+        isClavCompNow ? `Clavícula: ${clavTilt}° (COMP. >${activeClavLimit}°)` : `Clavícula: ${clavTilt}° (≤${activeClavLimit}°)`,
         Math.max(lsx, rsx) + 12,
         midSy - 6,
         clavColor,
@@ -3412,8 +3412,7 @@
       maxAngle = 0;
       maxTrunkDeviation = 0;
       maxClavicleTilt = 0;
-      maxClavicleTiltBelow60 = 0;
-      clavicleEarlyCompensated = false;
+      clavicleCompensatedInRun = false;
       maxPelvicTilt = 0;
       maxAngularSpeed = 0;
       timeInPainZone = 0;
@@ -3428,7 +3427,7 @@
       const trunkValEl = document.getElementById('kpi-trunk-angle');
       trunkValEl.style.color = 'var(--text)';
       trunkValEl.innerHTML = 'Tr: 0° · Cl: 0°';
-      document.getElementById('kpi-comp-status').innerText = 'Clavícula <60°: 0° · Crestas: 0°';
+      document.getElementById('kpi-comp-status').innerText = 'Clavícula (Lím. 5° <60° / 15° ≥60°) · Crestas: 0°';
       document.getElementById('kpi-speed').innerHTML = '0 <small>°/s</small>';
       
       const datasetIndex = selectedSide === 'right' ? 0 : 1;
@@ -3573,7 +3572,7 @@
 
       const attemptNum = attemptsHistory.length + 1;
       const isTrunkComp = maxTrunkDeviation > TRUNK_LIMIT_DEG;
-      const isClavComp = maxClavicleTiltBelow60 > CLAVICLE_LIMIT_DEG;
+      const isClavComp = clavicleCompensatedInRun;
       const isComp = isTrunkComp || isClavComp;
 
       const currentPoints = [...angleChart.data.datasets[selectedSide === 'right' ? 0 : 1].data];
@@ -3590,8 +3589,7 @@
         eccMaxSpeed: phases.eccMaxSpeed,
         maxTrunk: maxTrunkDeviation,
         maxClavicle: maxClavicleTilt,
-        maxClavicleBelow60: maxClavicleTiltBelow60,
-        clavicleEarlyComp: isClavComp,
+        clavicleComp: isClavComp,
         maxPelvis: maxPelvicTilt,
         maxSpeed: maxAngularSpeed,
         comp: isComp ? 'Sí' : 'No',
@@ -3623,8 +3621,8 @@
       if (chkAll) chkAll.checked = selectedCount === attemptsHistory.length;
 
       tbody.innerHTML = attemptsHistory.map((a, idx) => {
-        const clav60 = a.maxClavicleBelow60 !== undefined ? a.maxClavicleBelow60 : (a.maxClavicle || 0);
-        const clavAlert = clav60 > CLAVICLE_LIMIT_DEG;
+        const maxClav = a.maxClavicle !== undefined ? a.maxClavicle : 0;
+        const clavAlert = a.clavicleComp !== undefined ? a.clavicleComp : (maxClav > CLAVICLE_LATE_LIMIT_DEG);
         return `
         <tr class="${a.selected ? '' : 'row-unselected'}">
           <td>
@@ -3636,7 +3634,7 @@
           <td>${a.painTime}s <small style="color: var(--text-muted); display:block;">(${a.concPainTime || 0}s / ${a.eccPainTime || 0}s)</small></td>
           <td>${a.eccMaxSpeed || 0}°/s</td>
           <td>
-            Tr: ${a.maxTrunk}° · <span style="color: ${clavAlert ? 'var(--danger)' : 'inherit'}; font-weight: ${clavAlert ? '700' : '400'};">Cl &lt;60°: ${clav60}°</span>
+            Tr: ${a.maxTrunk}° · <span style="color: ${clavAlert ? 'var(--danger)' : 'inherit'}; font-weight: ${clavAlert ? '700' : '400'};">Cl: ${maxClav}°</span>
             <small style="display:block; color: ${a.comp === 'Sí' ? 'var(--danger)' : 'var(--text-muted)'};">${a.comp === 'Sí' ? 'Compensado' : 'Sin comp.'}</small>
           </td>
           <td>
@@ -3649,8 +3647,8 @@
     }
 
     function updateComparativeTable() {
-      const rClav = rightArmData.maxClavicleBelow60 || 0;
-      const lClav = leftArmData.maxClavicleBelow60 || 0;
+      const rClav = rightArmData.maxClavicle || 0;
+      const lClav = leftArmData.maxClavicle || 0;
 
       document.getElementById('comp-rom-right').innerText = rightArmData.maxRom !== null ? `${rightArmData.maxRom}°` : '— °';
       document.getElementById('comp-rom-left').innerText = leftArmData.maxRom !== null ? `${leftArmData.maxRom}°` : '— °';
@@ -3672,9 +3670,9 @@
 
       document.getElementById('comp-trunk-right').innerText = rightArmData.maxTrunk !== null ? `Tr: ${rightArmData.maxTrunk}° · Cl: ${rClav}°` : '— °';
       document.getElementById('comp-trunk-left').innerText = leftArmData.maxTrunk !== null ? `Tr: ${leftArmData.maxTrunk}° · Cl: ${lClav}°` : '— °';
-      const maxT = Math.max(rightArmData.maxTrunk || 0, leftArmData.maxTrunk || 0, rClav, lClav);
+      const hasComp = rightArmData.clavicleComp || leftArmData.clavicleComp || (rightArmData.maxTrunk || 0) > TRUNK_LIMIT_DEG || (leftArmData.maxTrunk || 0) > TRUNK_LIMIT_DEG;
       document.getElementById('comp-trunk-status').innerText = (rightArmData.maxTrunk !== null || leftArmData.maxTrunk !== null)
-        ? (maxT > TRUNK_LIMIT_DEG ? `Compensación (>${TRUNK_LIMIT_DEG}°)` : 'Sin compensación')
+        ? (hasComp ? 'Compensación detectada' : 'Sin compensación')
         : '—';
     }
 
@@ -3683,11 +3681,10 @@
       if (!p) return alert("Selecciona o registra una persona real antes de exportar datos en CSV.");
       const selectedAttempts = attemptsHistory.filter(a => a.selected);
       if (selectedAttempts.length === 0) return alert("Selecciona al menos un intento en la tabla para exportar.");
-      let csv = "Persona,Plano,Intento,Brazo,ROM_Maximo,Tiempo_Arco_Total_s,Arco_Subida_Concentrico_s,Arco_Bajada_Excentrico_s,Vel_Subida_deg_s,Vel_Bajada_deg_s,Desviacion_Tronco_deg,Clavicula_Antes_60deg,Inclinacion_Crestas_deg,Compensacion_Mayor_5deg\n";
+      let csv = "Persona,Plano,Intento,Brazo,ROM_Maximo,Tiempo_Arco_Total_s,Arco_Subida_Concentrico_s,Arco_Bajada_Excentrico_s,Vel_Subida_deg_s,Vel_Bajada_deg_s,Desviacion_Tronco_deg,Clavicula_Max_deg,Inclinacion_Crestas_deg,Compensacion_Detectada\n";
       const pName = `${p.lastName} ${p.firstName}`;
       selectedAttempts.forEach(a => {
-        const clav60 = a.maxClavicleBelow60 !== undefined ? a.maxClavicleBelow60 : (a.maxClavicle || 0);
-        csv += `"${pName}",Frontal,${a.id},${a.side},${a.maxAngle},${a.painTime},${a.concPainTime || 0},${a.eccPainTime || 0},${a.concMaxSpeed || 0},${a.eccMaxSpeed || 0},${a.maxTrunk},${clav60},${a.maxPelvis || 0},${a.comp}\n`;
+        csv += `"${pName}",Frontal,${a.id},${a.side},${a.maxAngle},${a.painTime},${a.concPainTime || 0},${a.eccPainTime || 0},${a.concMaxSpeed || 0},${a.eccMaxSpeed || 0},${a.maxTrunk},${a.maxClavicle || 0},${a.maxPelvis || 0},${a.comp}\n`;
       });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
